@@ -1,6 +1,7 @@
 import { Box } from "@mui/material"
 import SectionReviewsHeader from "./sectionReviewsHeader"
 import { getReviews } from "@/features/review/api/server"
+import AddReviewButton from "@/features/review/components/ui/button/AddReviewButton"
 import ReviewCard from "@/features/review/components/ui/button/ReviewCard"
 import CarouselContainer from "@/design-system/components/layout/CarouselContainer"
 
@@ -12,12 +13,11 @@ async function ReviewSection({ titleId }: { titleId: string }) {
     const data = await getReviews(titleId, 5)
     const reviews = data.data
  
-    if (!reviews.length) return
     return (
         <Box
             component={"section"}
             sx={{}}>
-            <SectionReviewsHeader />
+            <SectionReviewsHeader action={<AddReviewButton titleId={titleId} reviews={reviews} />} />
             <CarouselContainer>
                 {reviews.map(el => (
                     <Box

@@ -20,4 +20,5 @@ export type TokenPayloadType ={
    id:string 
    email:string 
    user_name:string
+   sid?:string
 }

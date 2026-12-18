@@ -18,7 +18,7 @@ export class TitleService {
     ) { }
 
     async getTitleById(id: string) {
-        let title = await this.Repo.title.findUnique({ where: { id } })
+        const title = await this.Repo.title.findUnique({ where: { id } })
         if (!title) throw new NotFoundException("not found this content.")
         return DTOMapper.toResponse(title, TitleEntity);
     }
@@ -234,6 +234,7 @@ export class TitleService {
     }
 
     async upsertTitle(mapped) {
+        // eslint-disable-next-line @typescript-eslint/no-unused-vars -- omitted from the row written below
         const { genre_ids, ...data } = mapped;
 
         const title = await this.Repo.title.upsert({

@@ -49,7 +49,13 @@ export const UpdateAvatar = async (blob: Blob) => {
 
 
 
-export const UpdateProfileInfo = async (data: updateUserType) => {
+export type PrivacySettingsType = { allow_rating: boolean, allow_watchlist: boolean }
+
+export const GetSettings = async (userId: string): Promise<PrivacySettingsType> => {
+    return (await publicApi.get(`/user/${userId}/settings`)).data
+}
+
+export const UpdateProfileInfo = async (data: Partial<updateUserType & PrivacySettingsType>) => {
 
 
     try {

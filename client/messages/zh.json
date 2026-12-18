@@ -48,7 +48,10 @@
     "avatarType": "请使用 PNG、JPEG 或 WebP 图片",
     "yourProfile": "我的主页",
     "yourRatings": "我的评分",
-    "yourWatchlist": "我的片单"
+    "yourWatchlist": "我的片单",
+    "privacy": "隐私",
+    "showRatings": "向他人显示我的评分",
+    "showWatchlist": "向他人显示我的待看清单"
   },
   "title": {
     "movie": "电影",
@@ -90,7 +93,10 @@
     "ratingSaved": "评分已保存",
     "ratingRemoved": "评分已删除",
     "addedToWatchlist": "已加入片单",
-    "removedFromWatchlist": "已从片单移除"
+    "removedFromWatchlist": "已从片单移除",
+    "writeReview": "写影评",
+    "yourReview": "你的影评",
+    "reviewSaved": "影评已保存"
   },
   "interest": {
     "genre": "类型"

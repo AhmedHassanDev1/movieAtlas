@@ -90,11 +90,10 @@ function ReviewCard({ review }: { review: ReviewType }) {
                     </Box>
                     {review.source.toUpperCase() === "LOCAL" ? (
                         <Image
-                            src="/app_Logo.svg"
-                            width={40}
-                            height={30}
-                            alt="Movie Atlas"
-                            style={{ objectFit: "cover" }} />
+                            src="/Movie_Logo.png"
+                            width={75}
+                            height={12}
+                            alt="Movie Atlas" />
                     ) : (
                         <Image
                             src="/IMDB_Logo.svg"

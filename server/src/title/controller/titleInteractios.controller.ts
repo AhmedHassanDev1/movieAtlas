@@ -1,4 +1,4 @@
-import { Controller, Put, Delete, Param, ParseUUIDPipe, Body, Post } from "@nestjs/common";
+import { Controller, Put, Delete, Param, ParseUUIDPipe, Body } from "@nestjs/common";
 import { RatingRequestDTO } from "src/interaction/dto/rating.dto";
 import { ReviewBodyDTO } from "src/interaction/dto/review-response.dto";
 

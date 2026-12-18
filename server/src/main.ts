@@ -22,13 +22,15 @@ async function bootstrap() {
 
   app.use(helmet());
 
-  const swagger = new DocumentBuilder()
-    .setTitle(`${appName} documentation`)
-    .setVersion("1.0")
-    .build()
+  // API docs map every endpoint: development only
+  if (process.env.NODE_ENV !== 'production') {
+    const swagger = new DocumentBuilder()
+      .setTitle(`${appName} documentation`)
+      .setVersion("1.0")
+      .build()
 
-  const documentation = SwaggerModule.createDocument(app, swagger)
-  SwaggerModule.setup("swagger", app, documentation)
+    SwaggerModule.setup("swagger", app, SwaggerModule.createDocument(app, swagger))
+  }
   // Enable CORS with specific origin and credentials support
   app.enableCors({
     origin: [
@@ -61,5 +63,5 @@ async function bootstrap() {
   // Start the application and listen on the specified port (default to 8000 if not set in environment variables)
   await app.listen(process.env.PORT ?? 8000);
 }
-bootstrap();
+void bootstrap();
 

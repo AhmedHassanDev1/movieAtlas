@@ -2,7 +2,8 @@ import TrendingSection from "@/features/home/components/TrendingSection";
 import { getDiscover } from "@/features/home/api/discover";
 import Hero from "@/features/home/components/hero";
 
-import { Stack } from "@mui/material";
+import { Box, Stack } from "@mui/material";
+import { visuallyHidden } from "@mui/utils";
 import { Suspense } from "react";
 import MovieCardSkeletonGroup from "@/features/title/components/ui/Skeleton/movieCardSkeleton";
 import TopRatedSection from "@/features/home/components/TopratedSection";
@@ -25,6 +26,7 @@ export default async function Home() {
         padding: 2
       }}
     >
+      <Box component="h1" sx={visuallyHidden}>Movie Atlas</Box>
       <Hero data={HeroContent?.data} />
    
       {/* trending section */}

@@ -48,7 +48,10 @@
     "avatarType": "Use a PNG, JPEG or WebP image",
     "yourProfile": "Your profile",
     "yourRatings": "Your ratings",
-    "yourWatchlist": "Your watchlist"
+    "yourWatchlist": "Your watchlist",
+    "privacy": "Privacy",
+    "showRatings": "Show my ratings to others",
+    "showWatchlist": "Show my watchlist to others"
   },
   "title": {
     "movie": "Movie",
@@ -90,7 +93,10 @@
     "ratingSaved": "Rating saved",
     "ratingRemoved": "Rating removed",
     "addedToWatchlist": "Added to your watchlist",
-    "removedFromWatchlist": "Removed from your watchlist"
+    "removedFromWatchlist": "Removed from your watchlist",
+    "writeReview": "Write a review",
+    "yourReview": "Your review",
+    "reviewSaved": "Review saved"
   },
   "interest": {
     "genre": "Genre"

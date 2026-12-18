@@ -48,7 +48,10 @@
     "avatarType": "Usa una imagen PNG, JPEG o WebP",
     "yourProfile": "Tu perfil",
     "yourRatings": "Tus valoraciones",
-    "yourWatchlist": "Tu lista"
+    "yourWatchlist": "Tu lista",
+    "privacy": "Privacidad",
+    "showRatings": "Mostrar mis puntuaciones a otros",
+    "showWatchlist": "Mostrar mi lista a otros"
   },
   "title": {
     "movie": "Película",
@@ -90,7 +93,10 @@
     "ratingSaved": "Valoración guardada",
     "ratingRemoved": "Valoración eliminada",
     "addedToWatchlist": "Añadido a tu lista",
-    "removedFromWatchlist": "Quitado de tu lista"
+    "removedFromWatchlist": "Quitado de tu lista",
+    "writeReview": "Escribir una reseña",
+    "yourReview": "Tu reseña",
+    "reviewSaved": "Reseña guardada"
   },
   "interest": {
     "genre": "Género"

@@ -81,8 +81,7 @@ export class AuthController {
   @RefreshRoute()
   @Put("refresh-token")
   async refreshToken(@User() user, @Res({ passthrough: true }) res: express.Response) {
-    const { id, user_name, email } = user
-    const { access } = await this.authService.generateRefreshAndAccessTokens({ id, user_name, email })
+    const { access } = await this.authService.generateRefreshAndAccessTokens(user)
 
     res.cookie('accessToken', access, AccessCookieOptions);
   }
@@ -90,8 +89,10 @@ export class AuthController {
   @SkipThrottle()
   @Delete('/logout')
   async logout(
-    @Res({ passthrough: true }) res: any,
+    @Req() req: express.Request,
+    @Res({ passthrough: true }) res: express.Response,
   ) {
+    await this.authService.revokeSession(req.cookies?.refreshToken)
     res.clearCookie('refreshToken', ClearCookieOptions);
     res.clearCookie('accessToken', ClearCookieOptions);
     return {

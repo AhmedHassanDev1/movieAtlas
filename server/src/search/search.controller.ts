@@ -1,4 +1,4 @@
-import { Controller, Get, ParseIntPipe, Query } from '@nestjs/common';
+import { Controller, Get, Query } from '@nestjs/common';
 import { SearchService } from './search.service';
 import { Public } from 'src/shared/decorators/publicRoute.decorator';
 import { SkipThrottle } from '@nestjs/throttler';

@@ -48,7 +48,10 @@
     "avatarType": "استخدم صورة بصيغة PNG أو JPEG أو WebP",
     "yourProfile": "ملفك الشخصي",
     "yourRatings": "تقييماتك",
-    "yourWatchlist": "قائمة مشاهدتك"
+    "yourWatchlist": "قائمة مشاهدتك",
+    "privacy": "الخصوصية",
+    "showRatings": "إظهار تقييماتي للآخرين",
+    "showWatchlist": "إظهار قائمة المشاهدة للآخرين"
   },
   "title": {
     "movie": "الأفلام",
@@ -90,7 +93,10 @@
     "ratingSaved": "تم حفظ التقييم",
     "ratingRemoved": "تم حذف التقييم",
     "addedToWatchlist": "أضيف إلى قائمة المشاهدة",
-    "removedFromWatchlist": "أزيل من قائمة المشاهدة"
+    "removedFromWatchlist": "أزيل من قائمة المشاهدة",
+    "writeReview": "اكتب مراجعة",
+    "yourReview": "مراجعتك",
+    "reviewSaved": "تم حفظ المراجعة"
   },
   "interest": {
     "genre": "النوع"

@@ -9,7 +9,7 @@ export class HttpExceptionFilter implements ExceptionFilter {
         const ctx = host.switchToHttp();
         const response = ctx.getResponse<Response>();
         const request = ctx.getRequest<Request>();
-        const status = exception.getStatus() as number;
+        const status = exception.getStatus();
 
         const errorResponse = exception.getResponse() as any;
 

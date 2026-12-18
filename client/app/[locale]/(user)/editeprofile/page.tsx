@@ -3,10 +3,11 @@
 import { UpdateAvatar } from '@/features/user/api/client'
 import { AvatarCropperDialog } from '@/features/user/components/AvatarCropper/AvatarCropperDialog'
 import EditeProfileForm from '@/features/user/components/EditeProfileForm'
+import PrivacySettings from '@/features/user/components/PrivacySettings'
 import UserAvatar from '@/features/user/components/UserAvatar'
 import useAuth from '@/hooks/useAuth'
 import { getCroppedImg } from '@/utils/canvasCrop'
-import { Button, Divider, Grid, Paper, Typography } from '@mui/material'
+import { Box, Button, Divider, Grid, Paper, Typography } from '@mui/material'
 import { queryClient } from '@/design-system/components/providers'
 import { useMutation } from '@tanstack/react-query'
 import { useTranslations } from 'next-intl'
@@ -116,7 +117,8 @@ function Page() {
             <EditeProfileForm />
           </Grid>
         </Grid>
-
+        <Divider />
+        <Box sx={{ pt: 2 }}><PrivacySettings /></Box>
       </Paper>
       <AvatarCropperDialog
         open={open}

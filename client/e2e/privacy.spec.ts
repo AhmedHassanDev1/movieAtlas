@@ -11,6 +11,23 @@ test.describe("privacy settings", () => {
     if (info.project.name === "desktop") setPrivacy(VISITOR.email, { allow_rating: true, allow_watchlist: true });
   });
 
+  test("the switches on the profile page change who can read a list", async ({ page, request }) => {
+    await login(page, VISITOR.email);
+    const id = await myId(page.request);
+    await page.goto("/en/editeprofile");
+    const toggle = page.getByRole("switch", { name: "Show my ratings to others" });
+    await expect(toggle).toBeChecked();
+    await toggle.click();
+    await expect(toggle).not.toBeChecked();
+    expect((await request.get(`/api/user/${id}/rating`)).status()).toBe(403);
+    expect((await request.get(`/api/user/${id}/watchlist`)).status()).toBe(200);
+    await page.reload();
+    await expect(toggle).not.toBeChecked();
+    await toggle.click();
+    await expect(toggle).toBeChecked();
+    expect((await request.get(`/api/user/${id}/rating`)).status()).toBe(200);
+  });
+
   test("hidden lists are visible to their owner only", async ({ page, browser, baseURL }) => {
     await login(page, VISITOR.email);
     const id = await myId(page.request);

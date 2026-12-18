@@ -4,27 +4,61 @@ Client: Vercel (`movie-atlas-client` repo). API: Railway (`movie-atlas-server` r
 The browser only talks to the client's domain; Next.js proxies `/api/*` to the API, so the
 session cookies are first-party.
 
-## Blockers to clear first (checked on 2026-12-18 with `server/.env`)
+## Blockers to clear first (rechecked on 2026-12-18 with `server/.env`)
 
 | Service | What was observed | What is needed |
 | --- | --- | --- |
-| PostgreSQL (Supabase) | `prisma migrate status`: `tenant/user ... not found` | Restore the project or create a new one; set `DATABASE_URL` (and `DIRECT_URL`) |
-| Redis (Redis Cloud) | Hostname does not exist on public DNS (8.8.8.8, 1.1.1.1) | Create a new database; set `CACHE_URL` |
-| Google OAuth | `redirect_uri_mismatch` for the configured callback | Register the callback URI(s) in Google Cloud Console |
-| SMTP (Gmail) | Login succeeds; `EMAIL_HOST` is a raw IP address | Set `EMAIL_HOST=smtp.gmail.com` |
+| PostgreSQL (Supabase) | `tenant/user ... not found` | Restore or replace the project (below) |
+| Redis (Redis Cloud) | Hostname does not resolve on public DNS | Create a new database (below) |
+| Google OAuth | `redirect_uri_mismatch` for the configured callback | Register the callback URIs (below) |
 
-A new, empty database needs `npx prisma migrate deploy` (9 migrations) and a catalogue sync (step 6).
+SMTP is fixed: `server/.env` now uses `EMAIL_HOST=smtp.gmail.com`, certificate verification is on, and Gmail
+accepted a test message. Use the same host on Railway, never an IP address.
+
+### Supabase
+
+1. Open <https://supabase.com/dashboard>. If the old project is listed as paused, press **Restore**: the data
+   comes back. If it is gone, press **New project**, pick the region closest to Railway, and save the database
+   password in a password manager.
+2. In the project press **Connect** and copy the **Session pooler** string (port 5432) into `DATABASE_URL`,
+   with the password filled in. Prisma migrations and the app both read this one variable (`DIRECT_URL` is
+   not used), and migrations fail through the transaction pooler on port 6543. Put it in `server/.env` and
+   in Railway's variables, not in chat or git.
+3. From `server/`: `npx prisma migrate deploy`.
+4. A new project is empty: sync the catalogue after deploying (step 6 below). Old accounts and ratings only
+   exist if the project was restored.
+
+### Redis
+
+1. Create a free database at <https://console.upstash.com> (Redis, TLS on) or <https://cloud.redis.io>, in
+   the same region as Railway.
+2. Set `CACHE_URL` to its connection URL, `rediss://default:<password>@<host>:<port>` (`redis://` only if
+   the provider offers no TLS), in `server/.env` and Railway.
+3. Redis now also stores logged out sessions. If it is unreachable, signed-in requests fail; without
+   `CACHE_URL` a restart forgets logouts. Choose a plan that does not evict keys early.
+
+### Google OAuth
+
+In <https://console.cloud.google.com/apis/credentials> open the OAuth 2.0 client whose ID matches
+`GOOGLE_CLIENT_ID` and add, exactly, under **Authorized redirect URIs**:
+
+- `https://<client-domain>/api/auth/google/callback` (production; the client's domain, not Railway's)
+- `http://localhost:3000/api/auth/google/callback` (local development)
+- `http://localhost:8000/api/auth/google/callback` (the value currently in `server/.env`)
+
+Set `GOOGLE_CALLBACK_URL` to the production URI on Railway. If the consent screen is in "Testing", add the
+accounts that will sign in as test users, or publish it.
 
 ## Variables
 
 **Railway** (see `server/.env.example`)
 
 - `NODE_ENV=production`, `PORT`, `CLIENT_URL=https://<client-domain>`, `TRUST_PROXY_HOPS=1`, `TTL`, `LIMIT`
-- `DATABASE_URL`, `DIRECT_URL`, `CACHE_URL`
+- `DATABASE_URL`, `CACHE_URL`
 - `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET` (long random values, different from each other)
 - `ADMIN_API_KEY` (protects `POST /api/discover/sync`)
 - `TMDB_ACCESS_TOKEN`, `TMDB_API_KEY`, `INGEST_MAX_PAGES`
-- `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_USERNAME`, `EMAIL_PASSWORD`, `EMAIL_FROM`
+- `EMAIL_HOST=smtp.gmail.com`, `EMAIL_PORT=587`, `EMAIL_USERNAME`, `EMAIL_PASSWORD`, `EMAIL_FROM`
 - `CLOUD_NAME`, `CLOUD_API_KEY`, `CLOUD_API_SECRET`
 - `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`,
   `GOOGLE_CALLBACK_URL=https://<client-domain>/api/auth/google/callback`
@@ -36,11 +70,6 @@ A new, empty database needs `npx prisma migrate deploy` (9 migrations) and a cat
   `NEXT_PUBLIC_SMALL_POSTER_URL`, `NEXT_PUBLIC_PERSON_URL`
 - `NEXT_PUBLIC_GOOGLE_CALLBACK` is no longer used.
 
-**Google Cloud Console**, authorized redirect URIs:
-
-- `https://<client-domain>/api/auth/google/callback`
-- for local development, whatever `GOOGLE_CALLBACK_URL` is set to (currently `http://localhost:8000/api/auth/google/callback`)
-
 ## Order (both sides must ship together: cookie and proxy behaviour changed)
 
 1. Clear the blockers above and set the Railway and Vercel variables.
@@ -49,7 +78,8 @@ A new, empty database needs `npx prisma migrate deploy` (9 migrations) and a cat
 3. Merge `production-closure` into `main` in the server repo, push, wait for Railway to be healthy.
 4. Merge and push the client repo.
 5. The root `movieAtlas` repo holds a copy of both folders; push it last so it matches.
-6. New database only: `POST /api/discover/sync/popular` with header `x-admin-key` (repeat for the other lists).
+6. New database only: register an account on the live site, then `POST /api/discover/sync/popular` with
+   header `x-admin-key` **while signed in** (the route needs both the session and the key). Repeat per list.
 
 Existing sessions end once (cookies move to the client's domain); users sign in again.
 
@@ -60,8 +90,11 @@ Existing sessions end once (cookies move to the client's domain); users sign in 
   log out, reload.
 - Google sign-in returns to the client signed in.
 - Rate a title, add it to the watchlist, mark it watched, edit the profile, upload an avatar.
-- Privacy: set `allow_rating = false` for a test account in the database, then confirm
+- Privacy: turn off "Show my ratings to others" on the edit profile page, then confirm
   `GET /api/user/<id>/rating` answers 403 without that account's cookies.
+- Write a review on a title page; it appears and survives a reload.
+- Log out, then replay a copied cookie against `/api/user/me`: 401.
+- `/swagger` answers 404 on the API.
 - `POST /api/discover/sync` without `x-admin-key` is refused.
 - Rate limit / client IP: check which IP the API sees. If all visitors share one IP (logins throttled for
   everyone), set `TRUST_PROXY_HOPS=2`. A value of 2 lets callers who hit the Railway URL directly spoof

@@ -1,4 +1,4 @@
-import { IsOptional, IsString } from "class-validator";
+import { IsBoolean, IsOptional, IsString, ValidateIf } from "class-validator";
 
 
 export class EditeProfileDTO {
@@ -9,4 +9,13 @@ export class EditeProfileDTO {
     @IsOptional()
     @IsString()
     bio?: string
+
+    // ValidateIf, not IsOptional: null must not reach the non-nullable columns
+    @ValidateIf((_, value) => value !== undefined)
+    @IsBoolean()
+    allow_rating?: boolean
+
+    @ValidateIf((_, value) => value !== undefined)
+    @IsBoolean()
+    allow_watchlist?: boolean
 }

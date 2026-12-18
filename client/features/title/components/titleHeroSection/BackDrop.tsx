@@ -21,7 +21,7 @@ function BackDrop({ url }: { url: string | null }) {
                     src={backDropUrl}
                     fill
                     objectFit="cover"
-                    alt=" "
+                    alt=""
                     quality={100}
                 />
             )}

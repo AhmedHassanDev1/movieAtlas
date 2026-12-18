@@ -48,7 +48,10 @@
     "avatarType": "Utilisez une image PNG, JPEG ou WebP",
     "yourProfile": "Votre profil",
     "yourRatings": "Vos notes",
-    "yourWatchlist": "Votre liste"
+    "yourWatchlist": "Votre liste",
+    "privacy": "Confidentialité",
+    "showRatings": "Montrer mes notes aux autres",
+    "showWatchlist": "Montrer ma liste aux autres"
   },
   "title": {
     "movie": "Film",
@@ -90,7 +93,10 @@
     "ratingSaved": "Note enregistrée",
     "ratingRemoved": "Note supprimée",
     "addedToWatchlist": "Ajouté à votre liste",
-    "removedFromWatchlist": "Retiré de votre liste"
+    "removedFromWatchlist": "Retiré de votre liste",
+    "writeReview": "Rédiger une critique",
+    "yourReview": "Votre critique",
+    "reviewSaved": "Critique enregistrée"
   },
   "interest": {
     "genre": "Genre"

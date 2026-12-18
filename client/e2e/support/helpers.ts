@@ -36,7 +36,7 @@ export async function someTitle(request: APIRequestContext, index = 0): Promise<
   return item.title?.id ? item.title : item; // list entries wrap the title
 }
 
-/** Privacy flags have no UI or API yet, so tests set them in the disposable database. */
+/** Sets flags straight in the disposable database, so a failed test can always restore them. */
 export function setPrivacy(email: string, flags: Record<string, boolean>) {
   if (![OWNER.email, VISITOR.email].includes(email)) throw new Error("test users only");
   const set = Object.entries(flags)

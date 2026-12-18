@@ -1,10 +1,14 @@
 import { Expose } from "class-transformer"
-import { IsNotEmpty } from "class-validator"
+import { Transform } from "class-transformer"
+import { IsNotEmpty, IsString, MaxLength } from "class-validator"
 
 
 
 export class ReviewBodyDTO {
+    @Transform(({ value }) => typeof value === "string" ? value.trim() : value)
+    @IsString()
     @IsNotEmpty()
+    @MaxLength(5000)
     content: string
 }
 

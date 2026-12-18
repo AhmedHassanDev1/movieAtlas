@@ -2,8 +2,9 @@
 
 import SectionTitle from '@/design-system/components/ui/SectionTitle'
 import { Box } from '@mui/material'
+import { ReactNode } from 'react'
 
-function SectionReviewsHeader() {
+function SectionReviewsHeader({ action }: { action: ReactNode }) {
     return (
         <Box
             sx={{
@@ -14,6 +15,7 @@ function SectionReviewsHeader() {
             <Box>
                 <SectionTitle title="title.sectionReviewsTitle" />
             </Box>
+            {action}
         </Box>
     )
 }

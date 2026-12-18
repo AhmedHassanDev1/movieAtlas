@@ -4,11 +4,13 @@ import { logInType, SignUpData, TokenPayloadType, VerificationEmailType } from '
 import { hash, compare, genSalt } from 'bcrypt';
 
 import { MailerService } from '@nestjs-modules/mailer';
-import { randomInt } from 'crypto';
+import { randomInt, randomUUID } from 'crypto';
 import { Redis } from "ioredis"
 import { JwtService } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
 import { JWT_Access_expire, JWT_Refresh_expire } from 'src/shared/constants/config/config';
+import { revokedSessionKey } from 'src/shared/helpers/revokedSession';
+import { RefreshCookieOptions } from 'src/shared/constants/config/cookies';
 
 @Injectable()
 export class AuthService {
@@ -61,10 +63,21 @@ export class AuthService {
         return token
     }
 
-    async generateRefreshAndAccessTokens(payload: TokenPayloadType) {
+    async generateRefreshAndAccessTokens({ id, email, user_name, sid = randomUUID() }: TokenPayloadType) {
+        const payload = { id, email, user_name, sid }
         const refresh = await this.generateJwtToken(payload, this.config.get("JWT_REFRESH_SECRET") as string, JWT_Refresh_expire)
         const access = await this.generateJwtToken(payload, this.config.get("JWT_ACCESS_SECRET") as string, JWT_Access_expire)
         return { refresh, access }
+    }
+
+    /** Logout: reject every token of this login until the longest one would have expired anyway. */
+    async revokeSession(refreshToken?: string) {
+        if (!refreshToken) return
+        const payload = await this.jwtService
+            .verifyAsync<TokenPayloadType>(refreshToken, { secret: this.config.get<string>("JWT_REFRESH_SECRET") })
+            .catch(() => null) // invalid or expired: nothing to revoke
+        if (!payload?.sid) return
+        await this.redis.set(revokedSessionKey(payload.sid), '1', 'EX', RefreshCookieOptions.maxAge! / 1000)
     }
 
     async VerificationEmail({ email, code }: VerificationEmailType) {

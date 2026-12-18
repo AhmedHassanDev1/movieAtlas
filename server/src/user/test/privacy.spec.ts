@@ -42,6 +42,7 @@ describe('privacy settings over HTTP', () => {
         { provide: ConfigService, useValue: { get: (key: string) => SECRETS[key] } },
         { provide: PrismaService, useValue: prisma },
         { provide: UploadService, useValue: {} },
+        { provide: 'REDIS_CLIENT', useValue: { get: jest.fn(async () => null) } },
         { provide: RatingService, useValue: { getUserRating: jest.fn(async () => list) } },
         { provide: WatchListService, useValue: { getUserWatchList: jest.fn(async () => list) } },
       ],

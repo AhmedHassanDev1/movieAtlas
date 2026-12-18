@@ -8,8 +8,10 @@ describe("DELETE /api/auth/logout", () => {
     ["the backend is reachable", () => Promise.resolve(new Response())],
     ["the backend is down", () => Promise.reject(new Error("ECONNREFUSED"))],
   ])("expires both cookies when %s", async (_name, backend) => {
-    vi.stubGlobal("fetch", vi.fn(backend));
-    const res = await DELETE();
+    const fetchMock = vi.fn((_url: string, _init?: RequestInit) => backend());
+    vi.stubGlobal("fetch", fetchMock);
+    const res = await DELETE(new Request("http://app.test/api/auth/logout", { headers: { cookie: "refreshToken=r" } }));
+    expect(fetchMock.mock.calls[0][1]?.headers).toEqual({ cookie: "refreshToken=r" });
     expect(res.status).toBe(200);
     for (const name of ["accessToken", "refreshToken"]) {
       const cookie = res.cookies.get(name);

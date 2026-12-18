@@ -55,22 +55,13 @@ export class UserService {
         if(!user) throw new NotFoundException("not found user.")
         return DTOMapper.toResponse(user, UserReponseDTO)
     }
-    async editProfile({ userId, user_name, bio }: userUpdate) {
-        const data: any = {};
-         
-        if (user_name !== undefined) {
-            data.user_name = user_name;
-        }
-
-        if (bio !== undefined) {
-            data.bio = bio;
-        }
-
-        let updated = await this.Repo.user.update({
+    async editProfile({ userId, user_name, bio, allow_rating, allow_watchlist }: userUpdate) {
+        const updated = await this.Repo.user.update({
             where: {
                 id: userId
             },
-            data
+            // Prisma leaves undefined fields untouched
+            data: { user_name, bio, allow_rating, allow_watchlist }
         })
         // never return the raw row: it holds the password hash
         return DTOMapper.toResponse(updated, UserReponseDTO)
@@ -105,7 +96,7 @@ export class UserService {
 
             return updatedAvatar;
 
-        } catch (e) {
+        } catch {
             await this.uploader.deleteImage(result.public_id);
             throw new InternalServerErrorException("Failed to update avatar");
         }

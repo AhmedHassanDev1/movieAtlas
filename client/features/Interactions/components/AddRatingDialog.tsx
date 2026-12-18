@@ -76,6 +76,7 @@ function AddRatingDialog({ isOpen, titleId, titleName, onClose }: AddRatingDialo
         <Dialog
             open={isOpen}
             onClose={onClose}
+            aria-labelledby="rating-dialog-title"
             maxWidth="sm"
             fullWidth
             sx={{
@@ -112,7 +113,7 @@ function AddRatingDialog({ isOpen, titleId, titleName, onClose }: AddRatingDialo
                 }}>
                     <StarRoundedIcon sx={{ fontSize: 36, color: '#eab308' }} />
                 </Box>
-                <Typography variant="h5" sx={{ fontWeight: 700, mb: 1 }}>
+                <Typography id="rating-dialog-title" variant="h5" component="h2" sx={{ fontWeight: 700, mb: 1 }}>
                     {t("title.rateThisTitle")}
                 </Typography>
                 <Typography variant="body1" sx={{ color: 'text.secondary', fontWeight: 500 }}>

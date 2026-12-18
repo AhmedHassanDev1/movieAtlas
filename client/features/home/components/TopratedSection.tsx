@@ -24,9 +24,6 @@ async function TopratedSection() {
                     <SectionTitle title='title.topRated' />
                 
                 </Box>
-                <Typography variant="subtitle2">
-
-                </Typography>
             </Link>
 
             <Grid container columns={3} spacing={2} >

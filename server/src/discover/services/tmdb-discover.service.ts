@@ -78,7 +78,7 @@ export class TmdbService implements OnModuleInit {
     }
 
     async getPopular(type: "movie" | "tv", page: number): Promise<TmdbDiscoverResponse> {
-        let movies = await this.tmdb.get(`${type}/popular`,
+        const movies = await this.tmdb.get(`${type}/popular`,
             {
                 params: {
                     ...this.params,

@@ -1,4 +1,4 @@
-import { Test, TestingModule } from '@nestjs/testing';
+import { Test } from '@nestjs/testing';
 import { IntersetService } from '../../service/inerest.service';
 import { PrismaService } from 'src/shared/services/prisma.service';
 import { ConflictException } from '@nestjs/common';

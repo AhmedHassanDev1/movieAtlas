@@ -1,4 +1,4 @@
-import { Test, TestingModule } from '@nestjs/testing';
+import { Test } from '@nestjs/testing';
 import { WatchedService } from '../../service/watched.service';
 import { PrismaService } from 'src/shared/services/prisma.service';
 

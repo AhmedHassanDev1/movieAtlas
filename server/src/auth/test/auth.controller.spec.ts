@@ -85,7 +85,9 @@ describe('AuthController', () => {
             clearCookie: jest.fn(),
         };
 
-        const result = await controller.logout(res);
+        const result = await controller.logout({ cookies: { refreshToken: 'r' } } as any, res as any);
+
+        expect(authServiceMock.revokeSession).toHaveBeenCalledWith('r');
 
         expect(res.clearCookie).toHaveBeenCalledWith('refreshToken', ClearCookieOptions);
         expect(res.clearCookie).toHaveBeenCalledWith('accessToken', ClearCookieOptions);

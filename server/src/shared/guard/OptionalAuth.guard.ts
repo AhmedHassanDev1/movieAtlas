@@ -1,6 +1,8 @@
-import { CanActivate, ExecutionContext, Injectable } from "@nestjs/common";
+import { CanActivate, ExecutionContext, Inject, Injectable } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import { JwtService } from "@nestjs/jwt";
+import type { Redis } from "ioredis";
+import { revokedSessionKey } from "../helpers/revokedSession";
 
 /**
  * For public routes whose response depends on who is asking: identifies the caller
@@ -12,7 +14,8 @@ import { JwtService } from "@nestjs/jwt";
 export class OptionalAuthGuard implements CanActivate {
     constructor(
         private readonly jwtService: JwtService,
-        private readonly config: ConfigService
+        private readonly config: ConfigService,
+        @Inject('REDIS_CLIENT') private readonly redis: Redis
     ) { }
 
     async canActivate(context: ExecutionContext): Promise<boolean> {
@@ -24,9 +27,10 @@ export class OptionalAuthGuard implements CanActivate {
         for (const [token, secretName] of candidates) {
             if (!token) continue
             try {
-                const { id } = await this.jwtService.verifyAsync(token, {
+                const { id, sid } = await this.jwtService.verifyAsync(token, {
                     secret: this.config.get<string>(secretName),
                 })
+                if (sid && await this.redis.get(revokedSessionKey(sid))) continue
                 req.viewerId = id
                 break
             } catch {

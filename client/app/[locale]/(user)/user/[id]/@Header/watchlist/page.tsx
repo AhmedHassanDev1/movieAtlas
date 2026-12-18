@@ -37,13 +37,13 @@ function Page() {
       }}
     >
       <Stack spacing={2} >
-        <Typography variant='h3'>
+        <Typography variant='h3' component="h1">
           {t("user.yourWatchList")}
         </Typography>
         <Stack direction={"row"} spacing={2} sx={{alignItems:"center"}}>
           <Avatar src={user?.avatar?.url} />
           <Link
-          style={{color:blue[600], fontFamily:"blod" }}
+          style={{color:blue[400], fontFamily:"blod" }}
             href={`/${locale}/user/${user?.id}`}
           >{user?.user_name}
           </Link>

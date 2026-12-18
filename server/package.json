@@ -12,7 +12,7 @@
     "start:dev": "nest start --watch",
     "start:debug": "nest start --debug --watch",
     "start:prod": "node dist/src/main.js",
-    "lint": "eslint \"{src,apps,libs,test}/**/*.ts\" --fix",
+    "lint": "eslint src",
     "test": "jest",
     "test:watch": "jest --watch",
     "test:cov": "jest --coverage",
@@ -21,7 +21,7 @@
   },
   "dependencies": {
     "@keyv/redis": "^5.1.6",
-    "@nestjs-modules/mailer": "^2.3.6",
+    "@nestjs-modules/mailer": "^4.0.0",
     "@nestjs/axios": "^4.0.1",
     "@nestjs/cache-manager": "^3.1.2",
     "@nestjs/common": "^11.0.1",
@@ -45,6 +45,7 @@
     "cloudinary": "^2.10.0",
     "compression": "^1.8.1",
     "cookie-parser": "^1.4.7",
+    "handlebars": "^4.7.10",
     "helmet": "^8.2.0",
     "ioredis": "^5.11.1",
     "nestjs-joi": "^1.12.0",
@@ -108,6 +109,9 @@
     "coverageDirectory": "./coverage"
   },
   "overrides": {
-    "effect": "^3.22.6"
+    "effect": "^3.22.6",
+    "@nestjs-modules/mailer": {
+      "glob": "^14.0.9"
+    }
   }
 }

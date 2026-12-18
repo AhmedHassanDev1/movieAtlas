@@ -42,7 +42,8 @@ import { GoogleStrategy } from "./guards/AuthGuard";
             pass: config.get<string>("EMAIL_PASSWORD"),
           },
           secure: false,
-          tls: { rejectUnauthorized: false },
+          // 587 is STARTTLS: refuse to send credentials if the upgrade is stripped
+          requireTLS: Number(config.get("EMAIL_PORT")) === 587,
         },
         default: {
           from: config.get<string>("EMAIL_FROM"),

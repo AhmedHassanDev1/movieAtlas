@@ -1,6 +1,6 @@
 import { Injectable, OnModuleInit } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
-import { UploadApiErrorResponse, UploadApiResponse, v2 } from "cloudinary"
+import { UploadApiResponse, v2 } from "cloudinary"
 import streamifier from "streamifier";
 @Injectable()
 export class UploadService implements OnModuleInit {
@@ -28,7 +28,7 @@ export class UploadService implements OnModuleInit {
             }, (error, result) => {
 
                 if (error || !result) {
-                    return reject(error ?? new Error("Upload failed"));
+                    return reject(new Error(error?.message ?? "Upload failed"));
                 }
 
 

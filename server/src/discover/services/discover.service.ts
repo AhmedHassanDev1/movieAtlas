@@ -106,8 +106,8 @@ export class DiscoverService {
         }
 
 
-        let [titles, total] = await Promise.all([
-            await this.repo.title.findMany({
+        const [titles, total] = await Promise.all([
+            this.repo.title.findMany({
 
                 where,
                 orderBy: this.getOrderBy(sortBy),

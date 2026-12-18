@@ -348,14 +348,14 @@ export class DiscoverAsyncService {
 
     async syncPopularMovies(type:"movie"|"tv") {
         for (let page = 1; page < 2; page++) {
-            let { results } = await this.tmdbService.getPopular(type, page)
+            const { results } = await this.tmdbService.getPopular(type, page)
             for (let i = 0; i < results.length; i++) {
                 try {
                     const mapped = mapDiscoverItem(results[i], type);
                     if (mapped) await this.titleService.upsertTitle(mapped);
                     
                 } catch (error) {
-
+                    console.error(`Failed to sync ${type} ${results[i].id}:`, error)
                 }
             }
 

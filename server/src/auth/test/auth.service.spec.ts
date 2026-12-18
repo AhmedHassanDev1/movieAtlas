@@ -4,7 +4,7 @@ import { PrismaService } from 'src/shared/services/prisma.service';
 import { MailerService } from '@nestjs-modules/mailer';
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
-import { prismaMock, mailerMock, redisMock, jwtMock, configMock } from "../mock/authService.mock"
+import {} from "../mock/authService.mock"
 // auth.service.spec.ts
 
 

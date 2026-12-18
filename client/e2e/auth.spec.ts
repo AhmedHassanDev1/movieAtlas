@@ -49,6 +49,7 @@ test.describe("authentication", () => {
 
   test("logout removes the session and it does not come back", async ({ page }) => {
     await login(page);
+    const stolen = (await page.context().cookies()).map((c) => `${c.name}=${c.value}`).join("; ");
     await userMenu(page).click();
     // logout ends with a full page navigation; wait for it before asserting
     await Promise.all([page.waitForEvent("load"), page.getByRole("menuitem", { name: /log ?out/i }).click()]);
@@ -58,6 +59,10 @@ test.describe("authentication", () => {
     await expect(userMenu(page)).toHaveCount(0);
     await page.goto("/en/editeprofile");
     await expect(page).toHaveURL(/\/login/);
+    // copies of the old cookies are dead too, not just removed from this browser
+    const replay = { headers: { cookie: stolen } };
+    expect((await page.request.get("/api/user/me", replay)).status()).toBe(401);
+    expect((await page.request.put("/api/auth/refresh-token", replay)).status()).toBe(401);
   });
 
   test("a failed logout request keeps the user visibly logged in", async ({ page }) => {
