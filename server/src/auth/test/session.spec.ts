@@ -66,3 +66,19 @@ describe('privacy settings input', () => {
     expect(await errors({ allow_watchlist: 'false' })).toHaveLength(1);
   });
 });
+
+describe('in-memory fallback (no CACHE_URL)', () => {
+  const saved = process.env.CACHE_URL;
+  afterEach(() => { if (saved === undefined) delete process.env.CACHE_URL; else process.env.CACHE_URL = saved; });
+
+  it('distrusts sessions issued before this process started', async () => {
+    const old = await jwt.signAsync({ ...user, sid: 's', iat: 1000 }, { secret: 'a' });
+    const guard = new AccessTokenGuard(jwt, reflector, config, redis);
+
+    process.env.CACHE_URL = 'redis://cache';
+    await expect(guard.canActivate(context({ cookies: { accessToken: old } }))).resolves.toBe(true);
+
+    process.env.CACHE_URL = '';
+    await expect(guard.canActivate(context({ cookies: { accessToken: old } }))).rejects.toThrow('Invalid access token.');
+  });
+});

@@ -1,80 +1,44 @@
-# Movie Atlas: readiness report (2026-12-18)
+# Movie Atlas: closure report (2026-12-18)
 
-**Verdict: HOLD.** The code is ready to merge and the database is now on Neon. It cannot be deployed yet: the
-Redis address does not exist, and Google rejected the OAuth callback when last checked. Deployment has not been approved.
-Nothing was pushed or deployed, and `main` is untouched in all three repositories.
+**Verdict: HOLD.** The code is ready. It is not deployed: that needs approval, a new Railway service, a Google
+redirect URI and an email path that works on Railway. `main` is unchanged and nothing has been pushed.
 
-## Evidence (local, final build)
+## Verified locally and on Neon
 
 | Check | Result |
 | --- | --- |
-| Server unit tests (Jest) | 92 / 92 passed |
-| Client unit tests (Vitest) | 8 / 8 passed |
-| E2E, desktop + emulated mobile, Microsoft Edge | 41 passed, 5 skipped, 0 failed |
-| Avatar upload E2E against the real Cloudinary account | passed (earlier run: 42 passed, 4 skipped); test image deleted afterwards |
-| Client `tsc`, `next build` | pass |
-| Server `tsc`, `nest build`, `eslint` | pass |
-| `npm audit --omit=dev` (server) | **0 vulnerabilities** (was 44 moderate) |
-| `npm audit` (server, with dev tools) | 19 moderate, all under `jest` and `@nestjs/cli` |
-| `npm audit` (client, all) | 0 vulnerabilities |
-| Server production Docker image, rebuilt after the upgrade | starts, serves data, `/swagger` answers 404 |
-| Server lockfile under npm 10 and 11 | `npm ci` accepted |
-| axe-core (WCAG 2 A/AA), 11 screens and dialogs, desktop and mobile | no A/AA violations |
+| Server unit tests | 95 / 95 |
+| Client unit tests | 8 / 8 |
+| E2E, desktop + emulated mobile, Edge | 41 passed, 5 skipped (35 in the full run; 6 that failed on test setup passed on rerun) |
+| Type checks, `nest build`, `next build` | pass |
+| Lint | server clean; client 0 errors, warnings only |
+| `npm audit` | 0 in root, client and server production dependencies (server dev tools: 19 moderate, last checked earlier) |
+| Neon: 9 migrations; signup, login, profile, privacy, rating, watchlist, review, logout, old cookie rejected | pass (test user removed) |
+| Secrets in git history | none, **except TMDB credentials** (below) |
 
-E2E used a disposable local Postgres, an in-memory cache, a local mail catcher and stubbed images.
+The E2E run covers registration with an emailed code (local mail catcher). Avatar upload passed against the real
+Cloudinary account in an earlier run; that code has not changed.
 
-## Real-service checks
+## Blocking
 
-| Service | Result |
-| --- | --- |
-| SMTP (Gmail) | Certificate verified; a test verification mail from the app account to itself was **accepted** (`250 OK`). Check that inbox to confirm arrival. Registration on a deployed site is still to be tested. |
-| Cloudinary | Upload and delete succeeded. |
-| TMDB | Catalogue sync worked against the test database. |
-| Google OAuth | `redirect_uri_mismatch`. Sign-in not verified. |
-| Redis | Failed: the new hostname does not exist on public DNS (checked on 8.8.8.8 and 1.1.1.1). |
-| PostgreSQL (Neon) | **Passed.** 9 migrations applied. Against the built API: signup, login, profile, privacy, rating, watchlist, review, logout and rejection of the old cookie. Test user removed; a 20-title catalogue sample remains. |
+1. **Google sign-in:** Google answers `redirect_uri_mismatch` for every callback URL of this app.
+2. **Email in production:** Railway blocks SMTP below Pro. SMTP itself was accepted by Gmail locally; arrival
+   in the inbox was not confirmed. The Brevo path is unit tested only.
+3. **API hosting:** the old Railway app answers "Application not found".
+4. **Web hosting:** the Vercel site is up but runs the old version and its `/api` calls fail.
 
-The Neon run used the in-memory cache in place of Redis, and marked the test account verified directly in the
-database. The built client served the home and title pages with Neon data.
+## Act on this
 
-## Changed since the previous report
+The TMDB API key and read token are in this **public** repository's history (`server/data/seed.tmdb.mjs`, two old
+commits). Regenerate them at <https://www.themoviedb.org/settings/api>, then update `server/.env` and Railway.
 
-- **Email TLS:** certificate verification restored; STARTTLS is required on port 587; `EMAIL_HOST` in
-  `server/.env` changed from an IP address to `smtp.gmail.com`.
-- **Logout:** revokes the session in Redis, so copied access and refresh cookies stop working. The client's
-  logout route now forwards the cookies (before, the API never received them).
-- **Privacy:** switches for ratings and watchlist on the edit profile page.
-- **Reviews:** a form on each title page. Input is trimmed and limited to 5000 characters.
-- **Logo:** reads "MOVIE ATLAS" (the L and T of the existing artwork exchanged). Review cards pointed at a
-  logo file that did not exist; fixed.
-- **API docs:** Swagger is served outside production only.
-- **Lint:** the server config was fully commented out. It is restored and its findings fixed, including
-  silently swallowed catalogue sync errors and discovery queries that ran one after the other.
-- **Dependencies:** `@nestjs-modules/mailer` 4.0.0 (no longer installs `mjml`), with `handlebars` now a
-  direct dependency and its `glob` overridden to `^14.0.9`.
-- **Accessibility:** image alt text, rating dialog name, link contrast, page headings.
+## Known limitations (not blocking)
 
-## Not verified
+- No Redis: one API instance; restarts sign everyone out.
+- No Firefox, Safari, physical device or screen-reader testing.
+- Submitting a review replaces your earlier one; no delete button. Only ratings and watchlist have privacy
+  switches. List `limit` parameters are unbounded.
+- Catalogue lists are cached by the web app for an hour.
+- Neon holds a 20-title sample until the catalogue is synced. Old Supabase data was not moved.
 
-- Firefox and Safari/WebKit: their Playwright executables disappear after installation on this machine.
-  Mobile is emulated; no physical device; no screen-reader pass.
-- Vercel and Railway configuration, deployment and production smoke tests.
-
-## Remaining risks
-
-- If Redis is unreachable, signed-in requests fail (revocation fails closed). Without `CACHE_URL`, a restart
-  forgets logouts. With the current dead `CACHE_URL`, running the API locally with `server/.env` fails for
-  signed-in users.
-- Sessions issued before this release carry no session id and cannot be revoked; deploying signs everyone out.
-- Submitting a review replaces your earlier one for that title; the form prefills it only when it is among
-  the reviews shown on the page. There is no delete button (the API supports deletion).
-- Only ratings and watchlist have privacy switches; the other `allow_*` columns are not enforced anywhere.
-- List `limit` parameters are unbounded.
-- `TRUST_PROXY_HOPS` must be checked after deploy.
-- Heading levels skip in places (axe best-practice, not a WCAG failure).
-- The root repository duplicates `client/` and `server/`; commit them together.
-- `client/scratch/*.js` (old one-off scripts) are still tracked.
-
-## Deployment
-
-See [DEPLOYMENT.md](DEPLOYMENT.md). Both apps must ship together.
+Deployment steps: [DEPLOYMENT.md](DEPLOYMENT.md).

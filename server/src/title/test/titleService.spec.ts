@@ -87,7 +87,7 @@ describe('TitleService', () => {
 
         const result = await service.getTitleById('1');
 
-        expect(result?.id).toBe('1');
+        expect(result).toMatchObject({ id: '1' });
 
         expect(mockPrisma.title.findUnique)
 

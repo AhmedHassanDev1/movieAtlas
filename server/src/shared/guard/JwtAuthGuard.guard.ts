@@ -1,7 +1,7 @@
 import { CanActivate, ExecutionContext, Inject, Injectable, UnauthorizedException } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import type { Redis } from "ioredis";
-import { revokedSessionKey } from "../helpers/revokedSession";
+import { isRevoked } from "../helpers/revokedSession";
 import { Reflector } from "@nestjs/core";
 import { JwtService } from "@nestjs/jwt";
 import { IS_PUBLIC_KEY } from "../decorators/publicRoute.decorator";
@@ -40,7 +40,7 @@ export class AccessTokenGuard implements CanActivate {
         } catch {
             throw new UnauthorizedException("Invalid access token.");
         }
-        if (payload.sid && await this.redis.get(revokedSessionKey(payload.sid))) {
+        if (await isRevoked(this.redis, payload)) {
             throw new UnauthorizedException("Invalid access token.");
         }
         req.user = payload

@@ -115,8 +115,8 @@ describe('UserService', () => {
 
             });
 
-        expect(result.user_name)
-            .toBe('Ahmed');
+        expect(result)
+            .toMatchObject({ user_name: 'Ahmed' });
 
     });
 

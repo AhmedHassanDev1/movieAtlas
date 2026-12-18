@@ -1,107 +1,74 @@
 # Deployment
 
-Client: Vercel (`movie-atlas-client` repo). API: Railway (`movie-atlas-server` repo, Dockerfile).
-The browser only talks to the client's domain; Next.js proxies `/api/*` to the API, so the
-session cookies are first-party.
+Both apps deploy from this repository (`AhmedHassanDev1/movieAtlas`, branch `main`). The separate client and
+server GitHub repositories no longer exist.
 
-## Blockers to clear first (rechecked on 2026-12-18 with `server/.env`)
+| Part | Host | Root directory | URL |
+| --- | --- | --- | --- |
+| Web app (Next.js) | Vercel | `client` | <https://movie-atlas-client.vercel.app> |
+| API (NestJS, `server/Dockerfile`) | Railway | `server` | created in step 4 (the old one is gone) |
+| Database | Neon, project `movie atlas`, branch `production` | | |
 
-| Service | What was observed | What is needed |
-| --- | --- | --- |
-| PostgreSQL (Neon) | **Working:** schema applied, smoke test passed | Set `DATABASE_URL` on Railway (below) |
-| Redis (Redis Cloud) | The new hostname does not resolve on public DNS | Create a new database (below) |
-| Google OAuth | `redirect_uri_mismatch` for the configured callback | Register the callback URIs (below) |
+The browser only talks to the web app's domain; Next.js proxies `/api/*` to the API, so session cookies are
+first-party.
 
-SMTP is fixed: `server/.env` now uses `EMAIL_HOST=smtp.gmail.com`, certificate verification is on, and Gmail
-accepted a test message. Use the same host on Railway, never an IP address.
+## Steps (in order)
 
-### Neon (replaces Supabase)
+Secrets go from local files into the host dashboards. Never into chat or git.
 
-Project `movie atlas`, branch `production`, config in `neon.ts`. The 9 migrations are applied.
+1. **Google** ([credentials](https://console.cloud.google.com/apis/credentials), the OAuth client matching
+   `GOOGLE_CLIENT_ID`): add these under **Authorized redirect URIs**. If the consent screen is in "Testing",
+   publish it or add your test users.
+   - `https://movie-atlas-client.vercel.app/api/auth/google/callback`
+   - `http://localhost:3000/api/auth/google/callback`
+2. **Email.** Railway blocks SMTP below the Pro plan
+   ([docs](https://docs.railway.com/networking/outbound-networking)). Without Pro: create a free
+   [Brevo](https://app.brevo.com) account, verify the `EMAIL_FROM` address as a sender, create an API key and put it
+   in `BREVO_API_KEY`. With Pro: leave `BREVO_API_KEY` out and SMTP is used.
+3. **Merge** `production-closure` into `main` and push.
+4. **Railway:** New project → Deploy from GitHub → `movieAtlas`. Settings: Root Directory `/server`, one
+   replica. Variables → Raw Editor: paste `server/.env.production.local` (generated, git-ignored; remove the
+   empty `BREVO_API_KEY` line if unused). Networking → Generate Domain.
+5. **Vercel:** project `movie-atlas-client` → Settings → Git: connect `movieAtlas`; Root Directory `client`.
+   Environment variables, with the Railway domain from step 4:
+   - `API_URL` = `https://<api-domain>/api`
+   - `API_ORIGIN` = `https://<api-domain>`
+   - `NEXT_PUBLIC_BASE_API` = `https://<api-domain>/api`
+   - `DOMAIN_URL` = `https://movie-atlas-client.vercel.app`
+   - the `NEXT_PUBLIC_*_URL` image variables as in `client/.env.example`
 
-- `DATABASE_URL`: the **pooled** string (host contains `-pooler`). Prisma migrations switch to the direct
-  host by themselves. `server/.env` already has it; add it to Railway.
-- The catalogue holds only a 20-title sample from testing: run the sync (step 6 below).
-- Old Supabase accounts and ratings were not moved.
+   Then redeploy (these are read at build time).
+6. **Catalogue:** sign up on the live site, then while signed in send `POST /api/discover/sync` with header
+   `x-admin-key: <ADMIN_API_KEY>` (all five lists). The web app caches catalogue lists for an hour, so redeploy
+   it or wait before judging the home page.
 
-### Redis
+The schema is already on Neon (`npx prisma migrate status` from `server/` confirms). The Dockerfile does not run
+migrations.
 
-1. Create a free database at <https://console.upstash.com> (Redis, TLS on) or <https://cloud.redis.io>, in
-   the same region as Railway.
-2. Set `CACHE_URL` to its connection URL, `rediss://default:<password>@<host>:<port>` (`redis://` only if
-   the provider offers no TLS), in `server/.env` and Railway.
-3. Redis now also stores logged out sessions. If it is unreachable, signed-in requests fail; without
-   `CACHE_URL` a restart forgets logouts. Choose a plan that does not evict keys early.
+## No Redis
 
-### Google OAuth
+`CACHE_URL` is left unset, so verification codes and logged out sessions are held in the API's memory:
 
-In <https://console.cloud.google.com/apis/credentials> open the OAuth 2.0 client whose ID matches
-`GOOGLE_CLIENT_ID` and add, exactly, under **Authorized redirect URIs**:
+- Run exactly **one** API instance.
+- A restart or redeploy signs everyone out (sessions older than the process are rejected, so a forgotten
+  logout cannot come back) and discards unused verification codes (the user asks for a new one).
 
-- `https://<client-domain>/api/auth/google/callback` (production; the client's domain, not Railway's)
-- `http://localhost:3000/api/auth/google/callback` (local development)
-- `http://localhost:8000/api/auth/google/callback` (the value currently in `server/.env`)
-
-Set `GOOGLE_CALLBACK_URL` to the production URI on Railway. If the consent screen is in "Testing", add the
-accounts that will sign in as test users, or publish it.
-
-## Variables
-
-**Railway** (see `server/.env.example`)
-
-- `NODE_ENV=production`, `PORT`, `CLIENT_URL=https://<client-domain>`, `TRUST_PROXY_HOPS=1`, `TTL`, `LIMIT`
-- `DATABASE_URL`, `CACHE_URL`
-- `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET` (long random values, different from each other)
-- `ADMIN_API_KEY` (protects `POST /api/discover/sync`)
-- `TMDB_ACCESS_TOKEN`, `TMDB_API_KEY`, `INGEST_MAX_PAGES`
-- `EMAIL_HOST=smtp.gmail.com`, `EMAIL_PORT=587`, `EMAIL_USERNAME`, `EMAIL_PASSWORD`, `EMAIL_FROM`
-- `CLOUD_NAME`, `CLOUD_API_KEY`, `CLOUD_API_SECRET`
-- `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`,
-  `GOOGLE_CALLBACK_URL=https://<client-domain>/api/auth/google/callback`
-
-**Vercel** (see `client/.env.example`). All are read at build time.
-
-- `API_URL=https://<api-domain>/api`, `API_ORIGIN=https://<api-domain>`, `NEXT_PUBLIC_BASE_API=https://<api-domain>/api`
-- `DOMAIN_URL`, `NEXT_PUBLIC_AVATAR_URL`, `NEXT_PUBLIC_BACKDROP_URL`, `NEXT_PUBLIC_POSTER_URL`,
-  `NEXT_PUBLIC_SMALL_POSTER_URL`, `NEXT_PUBLIC_PERSON_URL`
-- `NEXT_PUBLIC_GOOGLE_CALLBACK` is no longer used.
-
-## Order (both sides must ship together: cookie and proxy behaviour changed)
-
-1. Clear the blockers above and set the Railway and Vercel variables.
-2. Schema: already applied to Neon (`npx prisma migrate status` from `server/` confirms).
-   No migration was added by this release. The Dockerfile does not run migrations.
-3. Merge `production-closure` into `main` in the server repo, push, wait for Railway to be healthy.
-4. Merge and push the client repo.
-5. The root `movieAtlas` repo holds a copy of both folders; push it last so it matches.
-6. Fill the catalogue: register an account on the live site, then `POST /api/discover/sync/popular` with
-   header `x-admin-key` **while signed in** (the route needs both the session and the key). Repeat per list.
-
-Existing sessions end once (cookies move to the client's domain); users sign in again.
+Setting `CACHE_URL` to a working Redis removes both limits; no code change.
 
 ## Smoke test
 
 - Home, a title page and search (`the`, an Arabic word) return results.
-- Sign up (the code arrives in a real inbox), log in, reload, wait 15+ minutes, reload (still signed in),
-  log out, reload.
-- Google sign-in returns to the client signed in.
-- Rate a title, add it to the watchlist, mark it watched, edit the profile, upload an avatar.
-- Privacy: turn off "Show my ratings to others" on the edit profile page, then confirm
-  `GET /api/user/<id>/rating` answers 403 without that account's cookies.
-- Write a review on a title page; it appears and survives a reload.
+- Sign up (the code arrives in a real inbox), verify, log out, log in, reload.
+- Google sign-in returns to the site signed in.
+- Rate a title, add it to the watchlist, write a review, edit the profile, upload an avatar.
+- Turn off "Show my ratings to others", then `GET /api/user/<id>/rating` without cookies answers 403.
 - Log out, then replay a copied cookie against `/api/user/me`: 401.
-- `/swagger` answers 404 on the API.
-- `POST /api/discover/sync` without `x-admin-key` is refused.
-- Rate limit / client IP: check which IP the API sees. If all visitors share one IP (logins throttled for
-  everyone), set `TRUST_PROXY_HOPS=2`. A value of 2 lets callers who hit the Railway URL directly spoof
-  the IP, so use the lowest value that works.
+- `/swagger` answers 404 on the API; `POST /api/discover/sync` without the key is refused.
+- If everyone's logins are throttled together, set `TRUST_PROXY_HOPS=2` (use the lowest value that works).
 
 Do not run the E2E suite against production: it writes users, ratings and privacy flags.
 
 ## Rollback
 
-1. Redeploy the previous Vercel and Railway deployments together (old client with new API, or the
-   reverse, breaks sign-in).
-2. No schema change ships, so the database needs no rollback.
-3. In git, `main` stays at its current commit until the merge: client `d1fffd8`, server `daa284c`,
-   root `4aab8ba`.
+Redeploy the previous Vercel and Railway deployments together. No schema change ships in a code rollback.
+`main` before this release: `4aab8ba`.
