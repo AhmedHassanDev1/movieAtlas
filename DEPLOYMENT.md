@@ -8,25 +8,21 @@ session cookies are first-party.
 
 | Service | What was observed | What is needed |
 | --- | --- | --- |
-| PostgreSQL (Supabase) | `tenant/user ... not found` | Restore or replace the project (below) |
-| Redis (Redis Cloud) | Hostname does not resolve on public DNS | Create a new database (below) |
+| PostgreSQL (Neon) | **Working:** schema applied, smoke test passed | Set `DATABASE_URL` on Railway (below) |
+| Redis (Redis Cloud) | The new hostname does not resolve on public DNS | Create a new database (below) |
 | Google OAuth | `redirect_uri_mismatch` for the configured callback | Register the callback URIs (below) |
 
 SMTP is fixed: `server/.env` now uses `EMAIL_HOST=smtp.gmail.com`, certificate verification is on, and Gmail
 accepted a test message. Use the same host on Railway, never an IP address.
 
-### Supabase
+### Neon (replaces Supabase)
 
-1. Open <https://supabase.com/dashboard>. If the old project is listed as paused, press **Restore**: the data
-   comes back. If it is gone, press **New project**, pick the region closest to Railway, and save the database
-   password in a password manager.
-2. In the project press **Connect** and copy the **Session pooler** string (port 5432) into `DATABASE_URL`,
-   with the password filled in. Prisma migrations and the app both read this one variable (`DIRECT_URL` is
-   not used), and migrations fail through the transaction pooler on port 6543. Put it in `server/.env` and
-   in Railway's variables, not in chat or git.
-3. From `server/`: `npx prisma migrate deploy`.
-4. A new project is empty: sync the catalogue after deploying (step 6 below). Old accounts and ratings only
-   exist if the project was restored.
+Project `movie atlas`, branch `production`, config in `neon.ts`. The 9 migrations are applied.
+
+- `DATABASE_URL`: the **pooled** string (host contains `-pooler`). Prisma migrations switch to the direct
+  host by themselves. `server/.env` already has it; add it to Railway.
+- The catalogue holds only a 20-title sample from testing: run the sync (step 6 below).
+- Old Supabase accounts and ratings were not moved.
 
 ### Redis
 
@@ -73,12 +69,12 @@ accounts that will sign in as test users, or publish it.
 ## Order (both sides must ship together: cookie and proxy behaviour changed)
 
 1. Clear the blockers above and set the Railway and Vercel variables.
-2. Apply the schema: `npx prisma migrate deploy` from `server/` against the production database.
+2. Schema: already applied to Neon (`npx prisma migrate status` from `server/` confirms).
    No migration was added by this release. The Dockerfile does not run migrations.
 3. Merge `production-closure` into `main` in the server repo, push, wait for Railway to be healthy.
 4. Merge and push the client repo.
 5. The root `movieAtlas` repo holds a copy of both folders; push it last so it matches.
-6. New database only: register an account on the live site, then `POST /api/discover/sync/popular` with
+6. Fill the catalogue: register an account on the live site, then `POST /api/discover/sync/popular` with
    header `x-admin-key` **while signed in** (the route needs both the session and the key). Repeat per list.
 
 Existing sessions end once (cookies move to the client's domain); users sign in again.

@@ -10,6 +10,8 @@ dotenv.config();
 const pool = new Pool({
     connectionString: process.env.DATABASE_URL
 });
+// Neon suspends idle computes; without a listener a dropped idle connection crashes the process.
+pool.on('error', (err) => console.error('Postgres pool error:', err.message));
 const adapter = new PrismaPg(pool);
 
 

@@ -1,7 +1,7 @@
 # Movie Atlas: readiness report (2026-12-18)
 
-**Verdict: HOLD.** The code is ready to merge. It cannot be deployed: the configured production database
-and Redis no longer answer, and Google rejects the OAuth callback. Deployment has not been approved.
+**Verdict: HOLD.** The code is ready to merge and the database is now on Neon. It cannot be deployed yet: the
+Redis address does not exist, and Google rejected the OAuth callback when last checked. Deployment has not been approved.
 Nothing was pushed or deployed, and `main` is untouched in all three repositories.
 
 ## Evidence (local, final build)
@@ -31,8 +31,11 @@ E2E used a disposable local Postgres, an in-memory cache, a local mail catcher a
 | Cloudinary | Upload and delete succeeded. |
 | TMDB | Catalogue sync worked against the test database. |
 | Google OAuth | `redirect_uri_mismatch`. Sign-in not verified. |
-| Redis | Failed: hostname does not exist on public DNS. |
-| PostgreSQL (Supabase) | Failed: `tenant/user ... not found`. |
+| Redis | Failed: the new hostname does not exist on public DNS (checked on 8.8.8.8 and 1.1.1.1). |
+| PostgreSQL (Neon) | **Passed.** 9 migrations applied. Against the built API: signup, login, profile, privacy, rating, watchlist, review, logout and rejection of the old cookie. Test user removed; a 20-title catalogue sample remains. |
+
+The Neon run used the in-memory cache in place of Redis, and marked the test account verified directly in the
+database. The built client served the home and title pages with Neon data.
 
 ## Changed since the previous report
 
