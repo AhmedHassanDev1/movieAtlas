@@ -60,7 +60,7 @@ async function page({ params }: Props) {
         maxWidth: "1200px",
         mx: "auto",
         padding: 2,
-        overflow: "hidden"
+        overflow: "clip" // not "hidden": focus must not scroll the carousels out of place
       }}>
 
         {/* Cast Title */}

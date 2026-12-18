@@ -8,7 +8,6 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { JwtModule, JwtService } from "@nestjs/jwt"
 import { RedisModule } from 'src/shared/module/Redis.module';
 import { join } from 'path';
-import { brevoTransport } from './mail/brevoTransport';
 import { JWT_Access_expire } from "src/shared/constants/config/config";
 import { CleanUpService } from "./jobs/cleanup.cron";
 import { PassportModule } from "@nestjs/passport";
@@ -35,9 +34,7 @@ import { GoogleStrategy } from "./guards/AuthGuard";
       imports: [ConfigModule, PassportModule],
       inject: [ConfigService],
       useFactory: (config: ConfigService) => ({
-        transport: config.get<string>("BREVO_API_KEY")
-          ? brevoTransport(config.get<string>("BREVO_API_KEY")!)
-          : {
+        transport: {
           host: config.get<string>("EMAIL_HOST"),
           port: config.get<number>("EMAIL_PORT"),
           auth: {

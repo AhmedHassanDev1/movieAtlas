@@ -9,11 +9,9 @@
 <p align="center"> <img src="https://img.shields.io/badge/Next.js-15-black" /> <img src="https://img.shields.io/badge/NestJS-11-red" /> <img src="https://img.shields.io/badge/PostgreSQL-Database-blue" /> <img src="https://img.shields.io/badge/Redis-Cache-orange" /> <img src="https://img.shields.io/badge/TypeScript-100%25-blue" /> 
 <img src="https://img.shields.io/badge/TMDB-API-blue?logo=themoviedatabase" /> </p>
 
-## 🚀 Live Demo
+## 🚀 Demo
 
-🔗 Frontend: [movieAtlas](https://movie-atlas-client.vercel.app) 
-
-🔗 Backend API: [movieAtlasServer](https://movie-atlas-production.up.railway.app)
+The app currently runs locally (see Installation). Production redeployment is pending: [DEPLOYMENT.md](DEPLOYMENT.md).
 
 # ✨ Features
 ## 🔐 Auth System 
@@ -88,7 +86,7 @@ This product uses the TMDB API but is not endorsed or certified by TMDB.
 - Docker
 - Railway
 - Vercel
-- Supabase 
+- Neon 
 ## 📸 Screenshots
 ### Home Page
 
@@ -105,20 +103,33 @@ This product uses the TMDB API but is not endorsed or certified by TMDB.
 <p align="center"><img src="./overview/signup_page.png" alt="Movie Atlas Banner" /> </p>
 
 ## ⚙️ Installation
- git clone [GitHub](https://github.com/AhmedHassanDev1/movieAtlas)
 
- ### Frontend
- ```cmd
-cd client
-npm install
-npm run dev
-```
-### Backend
+Needs Node 22+, a PostgreSQL database (Neon), a TMDB key and SMTP credentials. Copy `server/.env.example` to
+`server/.env` and `client/.env.example` to `client/.env`, then fill them in. Redis is optional: without
+`CACHE_URL`, codes and logouts are kept in memory and restarting the API signs everyone out.
+
+API (port 8000 by default; this machine's demo uses 8200, see [READINESS.md](READINESS.md)):
+
 ```cmd
 cd server
 npm install
-npm run start:dev
+npx prisma migrate deploy
+npx prisma generate
+npm run build
+npm run start:prod
 ```
+
+Web app (port 3000 by default; this machine's demo uses 3200):
+
+```cmd
+cd client
+npm install
+npm run build
+npm start
+```
+
+A new database is empty: sign in, then `POST /api/discover/sync` with header `x-admin-key: <ADMIN_API_KEY>`.
+
 ## 🌟 Why Movie Atlas?
 
 ### Most movie platforms focus only on displaying data.

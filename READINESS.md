@@ -1,44 +1,61 @@
-# Movie Atlas: closure report (2026-12-18)
+# Movie Atlas: local demo readiness (2026-12-18)
 
-**Verdict: HOLD.** The code is ready. It is not deployed: that needs approval, a new Railway service, a Google
-redirect URI and an email path that works on Railway. `main` is unchanged and nothing has been pushed.
+**Verdict: GO for a local demo.** Production deployment is postponed; nothing has been pushed or deployed.
 
-## Verified locally and on Neon
+## Start the demo
+
+Two terminals:
+
+```powershell
+cd server; npm run start:prod
+```
+
+```powershell
+cd client; npm run start -- -p 3200
+```
+
+Open <http://localhost:3200>. The API listens on 8200 (ports 3000 and 8000 are used by another local project;
+set in `server/.env` and `client/.env`). The API takes about 30 seconds to start. After changing client code or
+`client/.env`, run `npm run build` first.
+
+## Verified in the browser (Chrome, against Neon)
+
+Google sign-in (callback on 3200), home catalogue with posters, search, title page, rating, watchlist, review,
+profile edit, privacy switch (guest gets 403, owner 200), profile and watchlist pages, logout (401 afterwards).
+
+## Verified by script (against the same API)
+
+Email and password signup (verification mail accepted by Gmail), login, rating, watchlist, review, logout, old
+cookie rejected. The script marks its test account verified in the database, because the code is held in memory.
+
+## Other checks
 
 | Check | Result |
 | --- | --- |
-| Server unit tests | 95 / 95 |
+| Server unit tests | 93 / 93 |
 | Client unit tests | 8 / 8 |
-| E2E, desktop + emulated mobile, Edge | 41 passed, 5 skipped (35 in the full run; 6 that failed on test setup passed on rerun) |
-| Type checks, `nest build`, `next build` | pass |
-| Lint | server clean; client 0 errors, warnings only |
-| `npm audit` | 0 in root, client and server production dependencies (server dev tools: 19 moderate, last checked earlier) |
-| Neon: 9 migrations; signup, login, profile, privacy, rating, watchlist, review, logout, old cookie rejected | pass (test user removed) |
-| Secrets in git history | none, **except TMDB credentials** (below) |
+| Type checks, server lint, builds | pass |
+| E2E (before today's two layout fixes) | 41 passed, 5 skipped |
 
-The E2E run covers registration with an emailed code (local mail catcher). Avatar upload passed against the real
-Cloudinary account in an earlier run; that code has not changed.
+Google Cloud project `Movie atlas`: origins and redirect URIs for ports 3000, 3200, 8000 and the Vercel domain;
+consent screen in "Testing" with the owner as test user.
 
-## Blocking
+Catalogue on Neon: trending, popular, top rated (20 each), now playing (14). The "upcoming" list is empty.
 
-1. **Google sign-in:** Google answers `redirect_uri_mismatch` for every callback URL of this app.
-2. **Email in production:** Railway blocks SMTP below Pro. SMTP itself was accepted by Gmail locally; arrival
-   in the inbox was not confirmed. The Brevo path is unit tested only.
-3. **API hosting:** the old Railway app answers "Application not found".
-4. **Web hosting:** the Vercel site is up but runs the old version and its `/api` calls fail.
+## Before the demo video
 
-## Act on this
+- Confirm the verification email arrives in an inbox: nobody has checked this.
+- Restarting the API signs you out (no Redis).
+- The first poster load is slow (full-size images from TMDB); browse the pages once before recording.
+- The demo account already has one rating, one watchlist entry, one review and a short bio.
 
-The TMDB API key and read token are in this **public** repository's history (`server/data/seed.tmdb.mjs`, two old
-commits). Regenerate them at <https://www.themoviedb.org/settings/api>, then update `server/.env` and Railway.
+## Before any push or deployment
 
-## Known limitations (not blocking)
+The TMDB API key and read token in this **public** repository's history are still active, and `server/.env` still
+uses them. Regenerate them at <https://www.themoviedb.org/settings/api>. See [DEPLOYMENT.md](DEPLOYMENT.md).
 
-- No Redis: one API instance; restarts sign everyone out.
-- No Firefox, Safari, physical device or screen-reader testing.
-- Submitting a review replaces your earlier one; no delete button. Only ratings and watchlist have privacy
-  switches. List `limit` parameters are unbounded.
-- Catalogue lists are cached by the web app for an hour.
-- Neon holds a 20-title sample until the catalogue is synced. Old Supabase data was not moved.
+## Known limitations
 
-Deployment steps: [DEPLOYMENT.md](DEPLOYMENT.md).
+- One API instance. No Firefox, Safari, physical device or screen-reader testing.
+- No delete button for reviews; only ratings and watchlist have privacy switches.
+- Railway blocks SMTP below its Pro plan.

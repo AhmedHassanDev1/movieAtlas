@@ -93,7 +93,8 @@ function ReviewCard({ review }: { review: ReviewType }) {
                             src="/Movie_Logo.png"
                             width={75}
                             height={12}
-                            alt="Movie Atlas" />
+                            alt="Movie Atlas"
+                            style={{ objectFit: "contain", height: 12 }} />
                     ) : (
                         <Image
                             src="/IMDB_Logo.svg"

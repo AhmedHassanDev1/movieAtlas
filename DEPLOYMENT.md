@@ -12,23 +12,22 @@ server GitHub repositories no longer exist.
 The browser only talks to the web app's domain; Next.js proxies `/api/*` to the API, so session cookies are
 first-party.
 
+## Before anything is pushed
+
+The TMDB key and read token in this public repository's history must be revoked first.
+
 ## Steps (in order)
 
 Secrets go from local files into the host dashboards. Never into chat or git.
 
-1. **Google** ([credentials](https://console.cloud.google.com/apis/credentials), the OAuth client matching
-   `GOOGLE_CLIENT_ID`): add these under **Authorized redirect URIs**. If the consent screen is in "Testing",
-   publish it or add your test users.
-   - `https://movie-atlas-client.vercel.app/api/auth/google/callback`
-   - `http://localhost:3000/api/auth/google/callback`
-2. **Email.** Railway blocks SMTP below the Pro plan
-   ([docs](https://docs.railway.com/networking/outbound-networking)). Without Pro: create a free
-   [Brevo](https://app.brevo.com) account, verify the `EMAIL_FROM` address as a sender, create an API key and put it
-   in `BREVO_API_KEY`. With Pro: leave `BREVO_API_KEY` out and SMTP is used.
+1. **Google** (project `Movie atlas`): **done.** Origins and redirect URIs for `localhost:3000`, `localhost:3200`, `localhost:8000`
+   and the Vercel domain are registered. The consent screen is in "Testing": only listed test users can sign in.
+2. **Email.** The app sends over SMTP (Nodemailer). Railway blocks SMTP below the Pro plan
+   ([docs](https://docs.railway.com/networking/outbound-networking)): use Pro, or choose a mail provider with an
+   HTTPS API before deploying.
 3. **Merge** `production-closure` into `main` and push.
 4. **Railway:** New project → Deploy from GitHub → `movieAtlas`. Settings: Root Directory `/server`, one
-   replica. Variables → Raw Editor: paste `server/.env.production.local` (generated, git-ignored; remove the
-   empty `BREVO_API_KEY` line if unused). Networking → Generate Domain.
+   replica. Variables → Raw Editor: paste `server/.env.production.local` (generated, git-ignored). Networking → Generate Domain.
 5. **Vercel:** project `movie-atlas-client` → Settings → Git: connect `movieAtlas`; Root Directory `client`.
    Environment variables, with the Railway domain from step 4:
    - `API_URL` = `https://<api-domain>/api`
