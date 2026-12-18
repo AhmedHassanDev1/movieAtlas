@@ -1,0 +1,21 @@
+{
+  "name": "movie-atlas-showcase",
+  "private": true,
+  "scripts": {
+    "studio": "remotion studio",
+    "audio": "node make-audio.js",
+    "render": "remotion render Demo ../out/Movie-Atlas-Demo.mp4 --codec=h264 --crf=18",
+    "thumbnail": "remotion still Thumbnail ../out/Movie-Atlas-Demo-thumbnail.png"
+  },
+  "dependencies": {
+    "@fontsource/inter": "^5.3.2",
+    "@remotion/bundler": "^4.0.550",
+    "@remotion/cli": "^4.0.550",
+    "@remotion/renderer": "^4.0.550",
+    "@types/react": "^19.3.4",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "remotion": "^4.0.550",
+    "typescript": "^7.1.2"
+  }
+}

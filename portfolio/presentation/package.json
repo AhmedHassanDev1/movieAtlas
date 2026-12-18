@@ -1,0 +1,1 @@
+{ "name": "movie-atlas-deck", "private": true, "dependencies": { "pptxgenjs": "^4.0.1" } }
