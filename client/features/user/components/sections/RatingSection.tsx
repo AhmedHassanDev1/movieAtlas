@@ -11,7 +11,8 @@ async function RatingSection({ userId }: { userId: string }) {
 
     const data = await getUserTitleInteraction(userId, "rating", 10)
 
-    const titles = data?.data
+    const isPrivate = data === "private"
+    const titles = isPrivate ? undefined : data?.data
     if (!titles || !titles.length) {
         return (
             <Box sx={{
@@ -25,7 +26,7 @@ async function RatingSection({ userId }: { userId: string }) {
                     fontWeight:500
                 }}
                     align='center'
-                    variant="h5">{t("noRatingYet")}</Typography>
+                    variant="h5">{t(isPrivate ? "privateList" : "noRatingYet")}</Typography>
             </Box>
         )
     }

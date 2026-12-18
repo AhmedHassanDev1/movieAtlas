@@ -13,7 +13,6 @@ function GradientBlurOverlay() {
 
 function BackDrop({ url }: { url: string | null }) {
     const backDropUrl = genImageUrl(url, "backdrop")
-    console.log(backDropUrl);
 
     return (
         <div className="absolute w-full h-full z-1 ">

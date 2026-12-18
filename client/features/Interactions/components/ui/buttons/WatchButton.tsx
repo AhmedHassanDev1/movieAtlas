@@ -16,6 +16,7 @@ import useAuth from '@/hooks/useAuth';
 
 function WatchButton({ titleId, variant = "outlined" }: { titleId: string, variant?: "text" | "outlined" | "contained" }) {
     const t = useTranslations("button")
+    const tInteraction = useTranslations("interaction")
     const locale = useLocale();
     const router = useRouter();
     const { data: user } = useAuth();
@@ -47,11 +48,12 @@ function WatchButton({ titleId, variant = "outlined" }: { titleId: string, varia
 
         onError: (_err, _vars, context) => {
             queryClient.setQueryData(queryKey, context?.previous);
-            errorMessage("Operation failed");
+            errorMessage(tInteraction("failed"));
         },
 
         onSuccess: () => {
-            successMessage("Updated successfully");
+            queryClient.invalidateQueries({ queryKey: ["user profile statistics"] });
+            successMessage(tInteraction("updated"));
         },
     });
 
@@ -62,6 +64,7 @@ function WatchButton({ titleId, variant = "outlined" }: { titleId: string, varia
         <Button
             variant={variant}
             loading={loading}
+            aria-pressed={Boolean(isWatched)}
             onClick={(e) => {
                 if (loading) return
                 e.preventDefault()
@@ -109,12 +112,12 @@ function WatchButton({ titleId, variant = "outlined" }: { titleId: string, varia
             {isWatched ? (
                 <>
                     <RemoveRedEyeIcon sx={{ fontSize: 20 }} />
-                    <Typography sx={{ fontWeight: 600 }}>{t("watched")}</Typography>
+                    <Typography component="span" sx={{ fontWeight: 600, whiteSpace: "nowrap" }}>{t("watched")}</Typography>
                 </>
             ) : (
                 <>
                     <RemoveRedEyeOutlinedIcon sx={{ fontSize: 20, opacity: 0.8 }} />
-                    <Typography sx={{ fontWeight: 600 }}>{t("unWatched")}</Typography>
+                    <Typography component="span" sx={{ fontWeight: 600, whiteSpace: "nowrap" }}>{t("unWatched")}</Typography>
                 </>
             )}
         </Button>

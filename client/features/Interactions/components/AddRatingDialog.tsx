@@ -9,6 +9,7 @@ import { useState } from "react";
 import { addRating, removeRating } from "../api/rating";
 import { queryClient } from "@/design-system/components/providers";
 import useTitleStatistics from "@/features/title/hooks/useTitleStatistics";
+import { errorMessage, successMessage } from "@/utils/message";
 
 
 type AddRatingDialogProps = {
@@ -29,23 +30,35 @@ function AddRatingDialog({ isOpen, titleId, titleName, onClose }: AddRatingDialo
         mutationFn: () => removeRating({ titleId }),
         mutationKey: ["delete rating", titleId],
         onSuccess: () => {
-            queryClient.setQueryData(["title-stat", titleId], (old: any) => {
+            queryClient.setQueryData(["title-stat", titleId], (old: Record<string, unknown> | undefined) => {
                 if (!old) return old;
                 return { ...old, rating: 0 };
             });
+            // replaces any older in-flight read that would restore the previous rating
+            queryClient.invalidateQueries({ queryKey: ["title-stat", titleId] });
+            queryClient.invalidateQueries({ queryKey: ["user profile statistics"] });
+            queryClient.invalidateQueries({ queryKey: ["rating"] });
+            successMessage(t("interaction.ratingRemoved"));
             onClose();
-        }
+        },
+        onError: () => errorMessage(t("interaction.failed"))
     })
     const { mutate, isPending: adding } = useMutation({
         mutationFn: addRating,
         mutationKey: ["add rating", titleId],
         onSuccess: (_, variables) => {
-            queryClient.setQueryData(["title-stat", titleId], (old: any) => {
+            queryClient.setQueryData(["title-stat", titleId], (old: Record<string, unknown> | undefined) => {
                 if (!old) return old;
                 return { ...old, rating: variables.value };
             });
+            // replaces any older in-flight read that would restore the previous rating
+            queryClient.invalidateQueries({ queryKey: ["title-stat", titleId] });
+            queryClient.invalidateQueries({ queryKey: ["user profile statistics"] });
+            queryClient.invalidateQueries({ queryKey: ["rating"] });
+            successMessage(t("interaction.ratingSaved"));
             onClose();
-        }
+        },
+        onError: () => errorMessage(t("interaction.failed"))
     })
     const t = useTranslations("")
     const [rating, setRating] = useState<number | null>(stat?.rating || 0)
@@ -86,9 +99,10 @@ function AddRatingDialog({ isOpen, titleId, titleName, onClose }: AddRatingDialo
             }}
         >
             <Box sx={{ position: 'relative', pt: 4, px: 3, pb: 1, textAlign: 'center' }}>
-                <IconButton 
-                    onClick={onClose} 
-                    sx={{ position: 'absolute', top: 12, right: 12, color: 'text.secondary', '&:hover': { background: 'rgba(255,255,255,0.1)', color: 'white' } }}
+                <IconButton
+                    onClick={onClose}
+                    aria-label={t("global.close")}
+                    sx={{ position: 'absolute', top: 12, insetInlineEnd: 12, color: 'text.secondary', '&:hover': { background: 'rgba(255,255,255,0.1)', color: 'white' } }}
                 >
                     <CloseRoundedIcon />
                 </IconButton>
@@ -99,22 +113,25 @@ function AddRatingDialog({ isOpen, titleId, titleName, onClose }: AddRatingDialo
                     <StarRoundedIcon sx={{ fontSize: 36, color: '#eab308' }} />
                 </Box>
                 <Typography variant="h5" sx={{ fontWeight: 700, mb: 1 }}>
-                    Rate this title
+                    {t("title.rateThisTitle")}
                 </Typography>
                 <Typography variant="body1" sx={{ color: 'text.secondary', fontWeight: 500 }}>
                     {titleName}
                 </Typography>
             </Box>
 
-            <DialogContent sx={{ px: 4, py: 4, display: "flex", flexDirection: "column", alignItems: "center" }}>
+            <DialogContent sx={{ px: { xs: 1, sm: 4 }, py: 4, display: "flex", flexDirection: "column", alignItems: "center" }}>
                 <Rating
                     onClick={(e) => e.stopPropagation()}
                     name="hover-feedback"
                     value={rating}
                     max={10}
+                    aria-label={t("title.rateThisTitle")}
                     onChange={(_, newValue) => setRating(newValue)}
                     sx={{
-                        fontSize: '2.5rem',
+                        // ten stars must fit a 320px screen
+                        fontSize: { xs: '1.6rem', sm: '2.5rem' },
+                        direction: 'ltr',
                         '& .MuiRating-iconFilled': { color: '#eab308' },
                         '& .MuiRating-iconHover': { color: '#facc15' },
                         '& .MuiRating-iconEmpty': { color: 'rgba(255, 255, 255, 0.2)' }
@@ -131,10 +148,6 @@ function AddRatingDialog({ isOpen, titleId, titleName, onClose }: AddRatingDialo
                     disabled={!rating}
                     sx={{
                         borderRadius: 2, py: 1.5, fontSize: '1rem', fontWeight: 600,
-                        background: 'linear-gradient(to right, #3b82f6, #2563eb)',
-                        boxShadow: '0 4px 14px 0 rgba(59, 130, 246, 0.39)',
-                        textTransform: 'none',
-                        '&:hover': { background: 'linear-gradient(to right, #2563eb, #1d4ed8)' }
                     }}
                 >
                     {t("button.rate")}

@@ -1,4 +1,4 @@
-import { BadRequestException, Injectable, InternalServerErrorException, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ForbiddenException, Injectable, InternalServerErrorException, NotFoundException } from '@nestjs/common';
 import { DTOMapper } from 'src/shared/helpers/mapper';
 import { PrismaService } from 'src/shared/services/prisma.service';
 import { UserReponseDTO } from './dto/userReponse.dto';
@@ -23,13 +23,25 @@ export class UserService {
             allow_rating: settings?.allow_rating ?? true,
         };
     }
-    async getUseById(id: string) {
+    /** Hidden lists are readable by their owner only. */
+    async assertListVisible(ownerId: string, list: 'rating' | 'watchlist', viewerId?: string) {
+        if (viewerId === ownerId) return
+        const settings = await this.Repo.user.findUnique({
+            where: { id: ownerId },
+            select: { allow_rating: true, allow_watchlist: true },
+        })
+        if (settings?.[`allow_${list}`] === false) {
+            throw new ForbiddenException("This list is private.")
+        }
+    }
+    /** `includeEmail` is only true for the account owner (/user/me); public profiles never expose it. */
+    async getUseById(id: string, includeEmail = false) {
         const user = await this.Repo.user.findUnique({
             where: { id },
             select: {
                 id: true,
                 user_name: true,
-                email: true,
+                email: includeEmail,
                 bio:true,
                 created_at:true,
                 avatar: {
@@ -45,7 +57,6 @@ export class UserService {
     }
     async editProfile({ userId, user_name, bio }: userUpdate) {
         const data: any = {};
-         console.log(bio);
          
         if (user_name !== undefined) {
             data.user_name = user_name;
@@ -61,7 +72,8 @@ export class UserService {
             },
             data
         })
-        return updated
+        // never return the raw row: it holds the password hash
+        return DTOMapper.toResponse(updated, UserReponseDTO)
     }
 
     async updateAvatar({ userId, fileBuffer }: UpdateAvatarType) {

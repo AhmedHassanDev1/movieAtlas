@@ -11,6 +11,10 @@ import compression from 'compression';
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
 
+  // Behind Railway's proxy (and the client's /api proxy, e.g. Vercel => TRUST_PROXY_HOPS=2):
+  // without this every client shares one IP, so the throttler would rate-limit all users together.
+  app.getHttpAdapter().getInstance().set('trust proxy', Number(process.env.TRUST_PROXY_HOPS ?? 1));
+
   app.setGlobalPrefix('api');
 
   // Use cookie parser middleware to parse cookies in incoming requests
@@ -27,7 +31,10 @@ async function bootstrap() {
   SwaggerModule.setup("swagger", app, documentation)
   // Enable CORS with specific origin and credentials support
   app.enableCors({
-    origin: [process.env.CLIENT_URL, 'http://localhost:3000'],
+    origin: [
+      process.env.CLIENT_URL,
+      ...(process.env.NODE_ENV === 'production' ? [] : ['http://localhost:3000']),
+    ].filter(Boolean) as string[],
     credentials: true,
   });
 

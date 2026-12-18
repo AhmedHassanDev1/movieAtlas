@@ -4,6 +4,7 @@ import { logInType, SignUpData, TokenPayloadType, VerificationEmailType } from '
 import { hash, compare, genSalt } from 'bcrypt';
 
 import { MailerService } from '@nestjs-modules/mailer';
+import { randomInt } from 'crypto';
 import { Redis } from "ioredis"
 import { JwtService } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
@@ -30,7 +31,7 @@ export class AuthService {
     }
 
     generateVerificationToken(): string {
-        return Array.from({ length: 6 }, () => Math.random() * 9 | 0).join(''); // Simple random token generator
+        return randomInt(0, 1_000_000).toString().padStart(6, '0'); // cryptographically secure 6-digit code
     }
 
     async sendVerificationCode({ email, code }: VerificationEmailType): Promise<void> {

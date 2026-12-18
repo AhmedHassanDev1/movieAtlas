@@ -51,7 +51,7 @@ async function TitleHeroSection({ data }: { data: ViewType|null }) {
         >
           <Typography
             variant="h6"
-            color="secondary"
+            color="text.secondary"
             sx={{ display: "flex", alignItems: "center", gap: 2 }}
           >
             <Box
@@ -62,10 +62,10 @@ async function TitleHeroSection({ data }: { data: ViewType|null }) {
                 backgroundColor: "primary.main",
               }}>
             </Box>
-            Movie Atlas .  A Film by {directors.join(".")}
+            {directors.length > 0 ? t("filmBy", { names: directors.join(", ") }) : "Movie Atlas"}
           </Typography>
           <Typography variant="h1" sx={{ fontWeight: 500 }}>{details.title}</Typography>
-          <Box sx={{ display: "flex", alignItems: "center", gap: 2 }} >
+          <Box sx={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: 2 }} >
             <Typography
               variant="subtitle1"
               sx={{ color: "white", }} >{release_year}
@@ -103,8 +103,8 @@ async function TitleHeroSection({ data }: { data: ViewType|null }) {
           <GenresList genres={data.genres} />
           <Typography
            variant="h5" 
-           color="secondary"
-           sx={{fontWeight:400}}
+           color="text.primary"
+           sx={{fontWeight:400, maxWidth: "70ch"}}
            >{overview}</Typography>
           <TitleActionButton titleId={data.details.id} />
           <Divider orientation="horizontal" />

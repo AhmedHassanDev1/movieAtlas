@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { JwtService } from '@nestjs/jwt';
 import { RatingService } from './service/rating.service';
 import { InteractionController } from './controller/interaction.controller';
 import { ReviewService } from './service/review.service';
@@ -22,7 +23,8 @@ const providers = [
   providers: [
     ...providers,
     PrismaService,
-    PaginationHelper
+    PaginationHelper,
+    JwtService
   ],
   exports: [...providers]
 })

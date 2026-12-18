@@ -1,12 +1,13 @@
 import axios from "axios";
+import { getBrowserApiBaseUrl } from "@/config/api";
 
 export const protectedApi = axios.create({
-  baseURL: process.env.NEXT_PUBLIC_BASE_API,
+  baseURL: getBrowserApiBaseUrl(),
   withCredentials: true,
 });
 
 export const publicApi = axios.create({
-  baseURL: process.env.NEXT_PUBLIC_BASE_API,
+  baseURL: getBrowserApiBaseUrl(),
   withCredentials: true,
 });
 

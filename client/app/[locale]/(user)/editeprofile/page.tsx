@@ -10,6 +10,8 @@ import { Button, Divider, Grid, Paper, Typography } from '@mui/material'
 import { queryClient } from '@/design-system/components/providers'
 import { useMutation } from '@tanstack/react-query'
 import { useTranslations } from 'next-intl'
+import PhotoCameraIcon from '@mui/icons-material/PhotoCamera'
+import { errorMessage, successMessage } from '@/utils/message'
 import { ChangeEvent, useRef, useState } from 'react'
 import { Area } from 'react-easy-crop'
 
@@ -21,6 +23,8 @@ function Page() {
   const { data, refetch } = useAuth()
   const [open, setOpen] = useState(false)
   const prevUrl = useRef<string | null>(null)
+  const fileInput = useRef<HTMLInputElement>(null)
+  const tValidation = useTranslations("validation")
 
   const [image, setImage] = useState<string | null>(null)
   const { mutateAsync, isPending } = useMutation({
@@ -28,10 +32,14 @@ function Page() {
     mutationKey: ["update avatar", data?.id],
     onSuccess: () => {
       refetch()
-    }
+      successMessage(t("avatarUpdated"))
+    },
+    onError: () => errorMessage(tValidation("serverError"))
   })
   const onSelectFile = (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
+    // allow picking the same file again after closing the cropper
+    e.target.value = ""
 
     if (!file) return
     const maxSize = 2 * 1024 * 1024
@@ -42,9 +50,9 @@ function Page() {
       "image/webp"
     ]
 
-    if (file.size > maxSize) return
+    if (!allowedTypes.includes(file.type)) return errorMessage(t("avatarType"))
 
-    if (!allowedTypes.includes(file.type)) return
+    if (file.size > maxSize) return errorMessage(t("maxFileSize"))
 
     if (prevUrl.current) {
       URL.revokeObjectURL(prevUrl.current)
@@ -62,14 +70,13 @@ function Page() {
     <>
       <Paper
         sx={{
-          width: "90%",
+          width: "calc(100% - 32px)",
           maxWidth: "md",
-          position: "absolute",
-          left: "50%",
-          top: "50%",
-          transform: "translate(-50%,-50%)"
+          mx: "auto",
+          my: { xs: 3, md: 8 },
+          "&:hover": { transform: "none" }
         }}>
-        <Typography variant='h3' sx={{ padding: 2, }}>{t("editeProfile")}</Typography>
+        <Typography variant='h3' component="h1" sx={{ padding: 3 }}>{t("editeProfile")}</Typography>
         <Divider />
         <Grid container columnSpacing={2} rowSpacing={2} sx={{ padding: 3 }}>
           <Grid
@@ -81,19 +88,17 @@ function Page() {
               alignItems: "center"
             }}>
             <UserAvatar avatar={data?.avatar?.url} user_name={data?.user_name} />
-            <Typography variant='h5'>{t("uploadImage")}</Typography>
-            <Typography variant='h6'>{t("maxFileSize")}</Typography>
-            <label htmlFor="avatar-upload">
-              <Button variant='outlined' component="span">
-                {tButton("upload")}
-              </Button>
-            </label>
+            <Button variant='outlined' color="inherit" fullWidth={false} sx={{ px: 3 }} startIcon={<PhotoCameraIcon />} onClick={() => fileInput.current?.click()}>
+              {t("uploadImage")}
+            </Button>
+            <Typography variant='body2' color="text.secondary">{t("maxFileSize")}</Typography>
             <input
+              ref={fileInput}
               id='avatar-upload'
               type='file'
               multiple={false}
               accept="image/png, image/jpeg, image/webp"
-              className='hidden'
+              hidden
               onChange={onSelectFile}
             />
           </Grid>
@@ -101,14 +106,11 @@ function Page() {
           <Grid
             size={{ xs: 12, md: 6 }}
             sx={{
-              borderInlineStart: {
-                md: "3px dashed #333333"
-              },
-              borderBlockStart: {
-                xs: "3px dashed #333333",
-                md: "none"
-              },
-
+              borderInlineStart: { md: "1px solid" },
+              borderBlockStart: { xs: "1px solid", md: "none" },
+              borderColor: "divider",
+              paddingInlineStart: { md: 3 },
+              paddingBlockStart: { xs: 3, md: 0 },
             }}
           >
             <EditeProfileForm />

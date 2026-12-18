@@ -1,6 +1,7 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { AuthController } from '../auth.controller';
 import { AuthService } from '../auth.service';
+import { Cookieoptions, ClearCookieOptions } from 'src/shared/constants/config/cookies';
 import { authServiceMock } from '../mock/authController.mock';
 
 describe('AuthController', () => {
@@ -79,14 +80,18 @@ describe('AuthController', () => {
         });
     });
 
-    it('should clear refresh token cookie', async () => {
+    it('clears both auth cookies with the same attributes used to set them', async () => {
         const res = {
             clearCookie: jest.fn(),
         };
 
         const result = await controller.logout(res);
 
-        expect(res.clearCookie).toHaveBeenCalledWith('refreshToken');
+        expect(res.clearCookie).toHaveBeenCalledWith('refreshToken', ClearCookieOptions);
+        expect(res.clearCookie).toHaveBeenCalledWith('accessToken', ClearCookieOptions);
+        expect(ClearCookieOptions).not.toHaveProperty('maxAge');
+        expect(ClearCookieOptions.sameSite).toBe(Cookieoptions.sameSite);
+        expect(ClearCookieOptions.secure).toBe(Cookieoptions.secure);
 
         expect(result).toEqual({
             message: 'Logged out',

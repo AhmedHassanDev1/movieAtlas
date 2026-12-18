@@ -14,6 +14,8 @@ function MenuButton() {
         <>
             <Button
                 onClick={() => setOpen(true)}
+                aria-label={t("menu")}
+                aria-haspopup="dialog"
                 sx={{
                     backgroundColor: "transparent",
                     boxShadow: "none"

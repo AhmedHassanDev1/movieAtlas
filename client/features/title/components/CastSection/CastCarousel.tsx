@@ -1,4 +1,5 @@
 "use client"
+import { useTranslations } from "next-intl"
 
 import useEmblaCarousel from "embla-carousel-react"
 import { useCallback } from "react"
@@ -8,6 +9,7 @@ import ArrowBackIosNewIcon from '@mui/icons-material/ArrowBackIosNew';
 import ArrowForwardIosIcon from '@mui/icons-material/ArrowForwardIos';
 import { useLocale } from "next-intl"
 function CastCarousel({ data }: { data: CastType[] }) {
+  const t = useTranslations("global")
   const locale = useLocale()
 
   const dir = locale == "ar" ? "rtl" : "ltr"
@@ -34,6 +36,8 @@ function CastCarousel({ data }: { data: CastType[] }) {
       {/* left button */}
       <button
         onClick={scrollPrev}
+        type="button"
+        aria-label={t("previous")}
         className="
           absolute left-0 top-1/2 -translate-y-1/2
           z-10 text-white bg-black/50 px-3 py-2
@@ -46,6 +50,8 @@ function CastCarousel({ data }: { data: CastType[] }) {
       {/* right button */}
       <button
         onClick={scrollNext}
+        type="button"
+        aria-label={t("next")}
         className="
           absolute right-0 top-1/2 -translate-y-1/2
           z-10 text-white bg-black/50 px-3 py-2

@@ -4,10 +4,9 @@ import { QueryClientProvider, QueryClient } from "@tanstack/react-query";
 import { theme } from "../theme/theme";
 import { useLocale } from "next-intl";
 
-import createCache from "@emotion/cache";
+import { AppRouterCacheProvider } from "@mui/material-nextjs/v16-appRouter";
 import rtlPlugin from "stylis-plugin-rtl";
 import { prefixer } from "stylis";
-import { CacheProvider } from "@emotion/react";
 import { usePathname } from "next/navigation";
 import { useEffect } from "react";
 
@@ -19,15 +18,11 @@ export const queryClient = new QueryClient({
     },
   },
 })
-export const rtlCache = createCache({
-  key: "muirtl",
-  stylisPlugins: [prefixer, rtlPlugin],
-});
+// Official MUI App Router cache: collects SSR styles into <head> (rendering them inline
+// caused hydration errors). Only the RTL cache mirrors CSS; LTR must not be flipped.
+const rtlCacheOptions = { key: "muirtl", stylisPlugins: [prefixer, rtlPlugin] };
+const ltrCacheOptions = { key: "muiltr", stylisPlugins: [prefixer] };
 
-export const ltrCache = createCache({
-  key: "muiltr",
-  stylisPlugins: [prefixer, rtlPlugin],
-});
 function Providers({
   children,
 }: Readonly<{
@@ -47,7 +42,7 @@ function Providers({
   
   return (
     <QueryClientProvider client={queryClient}>
-      <CacheProvider value={locale === "ar" ? rtlCache : ltrCache}>
+      <AppRouterCacheProvider key={dir} options={dir === "rtl" ? rtlCacheOptions : ltrCacheOptions}>
         <ThemeProvider theme={{ ...theme, direction: dir }}>
           <html
             dir={dir}
@@ -58,7 +53,7 @@ function Providers({
             {children}
           </html>
         </ThemeProvider>
-      </CacheProvider>
+      </AppRouterCacheProvider>
     </QueryClientProvider >
   )
 }

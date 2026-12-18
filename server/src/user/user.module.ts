@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { JwtService } from '@nestjs/jwt';
 import { UserService } from './user.service';
 import { UserController } from './user.controller';
 import { PrismaService } from 'src/shared/services/prisma.service';
@@ -9,6 +10,6 @@ import { PaginationHelper } from 'src/shared/helpers/pagination.helper';
 @Module({
   imports:[InteractionModule],
   controllers: [UserController],
-  providers: [UserService,PrismaService,UploadService,PaginationHelper],
+  providers: [UserService,PrismaService,UploadService,PaginationHelper,JwtService],
 })
 export class UserModule {}

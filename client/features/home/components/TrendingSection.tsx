@@ -1,3 +1,4 @@
+import { getLocale } from 'next-intl/server'
 
 
 
@@ -13,12 +14,12 @@ import Link from 'next/link'
 
 async function TrendingSection() {
     const data = await getDiscover("trending", 15)
-    if (!data?.data) return
+    if (!data?.data?.length) return null
     const titles = data.data
 
     return (
         <Box component="section">
-            <Link href={"/en/"}>
+            <Link href={`/${await getLocale()}`}>
                 <Box sx={{
                     display: "flex",
                     gap: 1,

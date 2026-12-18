@@ -16,21 +16,21 @@ function SearchResulteCard({ item }: { item: TitleDetails }) {
     const urlPoster = genImageUrl(item.poster_path, "small-poster")
     const locale=useLocale()
     return (
-        <Link 
-        href={`/${locale}/title/${item.id}`}
-        style={{
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "center",
-            gap: 2,
-            padding: 2,
+        <Box sx={{
+            position: "relative",
+            p: 0.25,
             borderBottom: "1px solid",
-            borderColor: grey[900]
+            borderColor: grey[900],
+            "&:hover": { bgcolor: "action.hover" },
         }}>
+            <Link href={`/${locale}/title/${item.id}`} aria-label={item.title} style={{ position: "absolute", inset: 0 }} />
             <Box
                 sx={{
                     display: "flex",
                     gap: 2,
+                    position: "relative",
+                    pointerEvents: "none",
+                    "& button": { pointerEvents: "auto" },
                 }}>
                 <Box
                     sx={{
@@ -86,8 +86,7 @@ function SearchResulteCard({ item }: { item: TitleDetails }) {
                     </Stack>
                 </Stack>
             </Box>
-           
-        </Link>
+        </Box>
     )
 }
 

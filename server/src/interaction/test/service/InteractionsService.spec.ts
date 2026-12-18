@@ -32,6 +32,10 @@ describe('InteractionsService', () => {
       count: jest.fn(),
     },
 
+    user: {
+      findUnique: jest.fn(),
+    },
+
   };
 
   beforeEach(async () => {

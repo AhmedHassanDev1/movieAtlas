@@ -51,7 +51,7 @@ function SignUpForm() {
     }
 
     return (
-        <form onSubmit={handleSubmit(submit)}   >
+        <form noValidate onSubmit={handleSubmit(submit)}>
             <Stack
                 spacing={2}
                 direction={"column"}
@@ -66,6 +66,8 @@ function SignUpForm() {
                                 <TextField
                                     {...field}
                                     placeholder={t("firstName")}
+                                    slotProps={{ htmlInput: { "aria-label": t("firstName") } }}
+                                    error={!!errors.firstName}
                                     autoComplete="given-name"
                                 />
                                 <ErrorField message={errors.firstName?.message as string} />
@@ -83,6 +85,8 @@ function SignUpForm() {
                                     {...field}
                                     autoComplete="family-name"
                                     placeholder={t("lastName")}
+                                    slotProps={{ htmlInput: { "aria-label": t("lastName") } }}
+                                    error={!!errors.lastName}
 
                                 />
                                 <ErrorField message={errors.lastName?.message as string} />
@@ -99,6 +103,8 @@ function SignUpForm() {
                                 type="email"
                                 {...field}
                                 placeholder={t("email")}
+                                slotProps={{ htmlInput: { "aria-label": t("email") } }}
+                                error={!!errors.email}
                                 autoComplete="email"
                             />
                             <ErrorField message={errors.email?.message as string} />
@@ -114,12 +120,14 @@ function SignUpForm() {
                                 {...field}
                                 placeholder={t("password")}
                                 type={showPassword ? "text" : "password"}
-                                autoComplete="current-password"
+                                autoComplete="new-password"
+                                error={!!errors.password}
                                 slotProps={{
+                                    htmlInput: { "aria-label": t("password") },
                                     input: {
                                         endAdornment: (
                                             <InputAdornment position="end">
-                                                <IconButton
+                                                <IconButton aria-label={t("showPassword")} aria-pressed={showPassword}
                                                     onClick={() => setShowPassword((prev) => !prev)}
                                                     edge="end"
                                                 >
@@ -144,7 +152,7 @@ function SignUpForm() {
                 </SubmitButton>
                 <Typography variant="h6">
                     {t("alreadyHaveAccount")}
-                    <Link href={`/${locale}/login`} className="font-bold text-sm">  {t("login")}</Link>
+                    <Link href={`/${locale}/login`} className="font-bold text-sm" style={{ color: "#ff6b70", display: "inline-block", padding: "4px 0" }}>  {t("login")}</Link>
                 </Typography>
             </Stack>
         </form>

@@ -2,7 +2,7 @@
 
 import Loading from "@/design-system/components/ui/loading";
 
-import { Box, Button } from "@mui/material"
+import { Box, Button, IconButton, Tooltip } from "@mui/material"
 import { useMutation } from "@tanstack/react-query";
 import BookmarkAddOutlinedIcon from '@mui/icons-material/BookmarkAddOutlined';
 import BookmarkAddedIcon from '@mui/icons-material/BookmarkAdded';
@@ -16,6 +16,7 @@ import { useRouter } from 'next/navigation';
 import useAuth from '@/hooks/useAuth';
 import { InteractionsTitleStat } from "@/features/Interactions/types/interactions";
 import { errorMessage, successMessage } from "@/utils/message";
+import { MouseEvent } from "react";
 
 function WatchListButton({
   titleId,
@@ -25,19 +26,17 @@ function WatchListButton({
   titleId: string
   type?: "icon" | "text"
 }) {
-  const t = useTranslations("button")
+  const t = useTranslations("button");
+  const tInteraction = useTranslations("interaction");
   const locale = useLocale();
   const router = useRouter();
   const { data: user } = useAuth();
   const { data: stat, isLoading, } = useTitleStatistics(titleId)
   const queryKey = ["title-stat", titleId];
 
-  const { mutateAsync, isPending } = useMutation({
-    mutationFn: async () => {
-      return stat?.watchlist
-        ? deleteFromWatchList({ titleId })
-        : addToWatchList({ titleId });
-    },
+  const { mutate, isPending } = useMutation({
+    mutationFn: async (remove: boolean) =>
+      remove ? deleteFromWatchList({ titleId }) : addToWatchList({ titleId }),
 
     onMutate: async () => {
       await queryClient.cancelQueries({ queryKey });
@@ -57,129 +56,70 @@ function WatchListButton({
 
     onError: (_err, _vars, context) => {
       queryClient.setQueryData(queryKey, context?.previous);
-      errorMessage("Operation failed");
-
+      errorMessage(tInteraction("failed"));
     },
-    onSuccess: () => {
-      successMessage("Updated successfully");
-
+    onSuccess: (_data, removed) => {
+      queryClient.invalidateQueries({ queryKey: ["user profile statistics"] });
+      queryClient.invalidateQueries({ queryKey: ["watchlist"] });
+      successMessage(tInteraction(removed ? "removedFromWatchlist" : "addedToWatchlist"));
+      // server-rendered profile lists are cached by the router
+      router.refresh();
     }
   });
 
-  const state = stat?.watchlist
-  const iconSize = 28
+  const state = Boolean(stat?.watchlist)
 
-  if (isLoading) {
-    return (type == "icon" ? (
-      <Box
-        sx={{
-          position: 'relative',
-          padding: 1,
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          width: 44,
-          height: 44,
-        }}>
+  const toggle = (e: MouseEvent) => {
+    e.stopPropagation()
+    e.preventDefault()
+    if (!user) return router.push(`/${locale}/login`);
+    if (!isPending) mutate(state);
+  }
+
+  if (isLoading && type === "icon") {
+    return (
+      <Box sx={{ position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center', width: 44, height: 44 }}>
         <Loading />
       </Box>
-    ) : (
-      <Button
-        loading={true}
-        sx={{
-          display: "flex",
-          gap: 1,
-          alignItems: "center",
-          padding: '10px 24px',
-          borderRadius: '12px',
-          backgroundColor: 'rgba(59, 130, 246, 0.5)'
-        }}>
-      </Button>
-    )
     )
   }
-  return (
-    <Box onClick={(e) => {
-      e.stopPropagation()
-      e.preventDefault()
-      
-      if (!user) {
-          router.push(`/${locale}/login`);
-          return;
-      }
-      
-      mutateAsync()
-    }}
-      sx={{ cursor: "pointer", display: 'inline-block' }}
-    >
-      {type == "icon" ? (
-        <Box sx={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          width: 44,
-          height: 44,
-          borderRadius: '50%',
-          transition: 'all 0.2s ease',
-          backgroundColor: state ? 'rgba(234, 179, 8, 0.15)' : 'rgba(255, 255, 255, 0.05)',
-          '&:hover': {
-            backgroundColor: state ? 'rgba(234, 179, 8, 0.25)' : 'rgba(255, 255, 255, 0.1)',
-            transform: 'scale(1.05)'
-          }
-        }}>
-          {state ? (
-            <BookmarkAddedIcon sx={{ color: '#facc15', fontSize: iconSize }} />
-          ) : (
-            <BookmarkAddOutlinedIcon sx={{ color: '#e2e8f0', fontSize: iconSize }} />
-          )}
-        </Box>
-      ) : (
-        <Button
-          loading={isPending}
+
+  if (type === "icon") {
+    const label = state ? t("removeFromWatchList") : t("addToWatchlist")
+    return (
+      <Tooltip title={label}>
+        <IconButton
+          onClick={toggle}
+          aria-label={label}
+          aria-pressed={state}
           sx={{
-            display: "flex",
-            gap: 1.5,
-            alignItems: "center",
-            padding: '10px 24px',
-            borderRadius: '12px',
-            textTransform: 'none',
-            fontWeight: 600,
-            fontSize: '0.95rem',
-            transition: 'all 0.2s ease-in-out',
-            ...(state ? {
-                color: '#e2e8f0',
-                border: '1px solid rgba(255, 255, 255, 0.15)',
-                backgroundColor: 'rgba(255, 255, 255, 0.03)',
-                '&:hover': {
-                    backgroundColor: 'rgba(255, 255, 255, 0.08)',
-                    border: '1px solid rgba(255, 255, 255, 0.3)',
-                }
-            } : {
-                color: 'white',
-                border: '1px solid rgba(59, 130, 246, 0.3)',
-                backgroundColor: 'rgba(59, 130, 246, 0.9)',
-                boxShadow: '0 4px 14px 0 rgba(59, 130, 246, 0.39)',
-                '&:hover': {
-                    backgroundColor: '#2563eb',
-                    border: '1px solid rgba(59, 130, 246, 0.5)',
-                    transform: 'translateY(-1px)'
-                }
-            })
-          }}>
-          {state ? (
-            <>
-              <CheckIcon sx={{ fontSize: 20 }} />
-              {t("removeFromWatchList")}
-            </>
-          ) : (
-            <>
-              <AddIcon sx={{ fontSize: 20 }} />
-              {t("addToWatchlist")}
-            </>
-          )}
-        </Button>
-      )}
-    </Box>
+            width: 44,
+            height: 44,
+            bgcolor: 'rgba(10,10,10,0.7)',
+            '&:hover': { bgcolor: 'rgba(10,10,10,0.9)' },
+          }}
+        >
+          {state
+            ? <BookmarkAddedIcon sx={{ color: '#facc15', fontSize: 26 }} />
+            : <BookmarkAddOutlinedIcon sx={{ color: '#fff', fontSize: 26 }} />}
+        </IconButton>
+      </Tooltip>
+    )
+  }
+
+  return (
+    <Button
+      onClick={toggle}
+      loading={isLoading || isPending}
+      variant={state ? "outlined" : "contained"}
+      color={state ? "inherit" : "info"}
+      aria-pressed={state}
+      startIcon={state ? <CheckIcon /> : <AddIcon />}
+      // the default info blue is below 4.5:1 against white text
+      sx={{ px: 3, whiteSpace: "nowrap", ...(!state && { bgcolor: "#1d4ed8", "&:hover": { bgcolor: "#1e40af" } }) }}
+    >
+      {state ? t("removeFromWatchList") : t("addToWatchlist")}
+    </Button>
   );
 }
 

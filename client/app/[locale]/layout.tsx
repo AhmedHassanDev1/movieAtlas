@@ -33,23 +33,14 @@ export async function generateMetadata({ params: { locale } }: { params: { local
     openGraph: {
       title: t('ogTitle'),
       description: t('ogDescription'),
-      url: process.env.DOMIAN_URL,
+      url: process.env.DOMAIN_URL,
       siteName: "Movie Atlas",
       type: "website",
-      images: [
-        {
-          url: "https://your-domain.com/og-image.jpg",
-          width: 1200,
-          height: 630,
-          alt: "Movie Atlas preview",
-        },
-      ],
     },
     twitter: {
       card: "summary_large_image",
       title: t('title'),
       description: t('description'),
-      images: ["https://your-domain.com/og-image.jpg"],
     },
     robots: {
       index: true,
@@ -73,7 +64,7 @@ export default async function RootLayout({
           <CssBaseline />
 
           <Header />
-          {children}
+          <main className="flex flex-col flex-1">{children}</main>
 
       
           <ToastContainer limit={2} />

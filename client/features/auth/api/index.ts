@@ -1,7 +1,8 @@
 import axios from "axios";
+import { getBrowserApiBaseUrl } from "@/config/api";
 
 export const AuthApi = axios.create({
-    baseURL: process.env.NEXT_PUBLIC_BASE_API as string + "/auth",
+    baseURL: getBrowserApiBaseUrl() + "/auth",
     withCredentials: true,
 })
 

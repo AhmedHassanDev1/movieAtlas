@@ -12,6 +12,10 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // one-off Node scripts that injected translation keys (not part of the app)
+    "scratch/**",
+    "test-results/**",
+    "playwright-report/**",
   ]),
 ]);
 

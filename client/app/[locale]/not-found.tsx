@@ -6,12 +6,13 @@ import SearchOffIcon from "@mui/icons-material/SearchOff";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import { useRouter } from "next/navigation";
 import Logo from "@/design-system/components/ui/Logo";
-import { useLocale } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { motion } from "framer-motion";
 
 export default function NotFound() {
   const router = useRouter();
   const locale = useLocale();
+  const t = useTranslations("errors");
 
   return (
     <Box
@@ -77,11 +78,11 @@ export default function NotFound() {
           </Typography>
 
           <Typography variant="h5" sx={{ fontWeight: 600, mb: 2 }}>
-            Page Not Found
+            {t("notFoundTitle")}
           </Typography>
 
           <Typography variant="body1" sx={{ color: "text.secondary", mb: 4, lineHeight: 1.6 }}>
-            The page you're looking for doesn't exist or has been moved to another location. Let's get you back on track.
+            {t("notFoundBody")}
           </Typography>
 
           <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} sx={{ width: '100%' }}>
@@ -101,7 +102,7 @@ export default function NotFound() {
                 '&:hover': { background: 'linear-gradient(to right, #2563eb, #1d4ed8)' }
               }}
             >
-              Go Home
+              {t("goHome")}
             </Button>
 
             <Button
@@ -120,7 +121,7 @@ export default function NotFound() {
                 '&:hover': { borderColor: 'rgba(255,255,255,0.4)', background: 'rgba(255,255,255,0.05)' }
               }}
             >
-              Go Back
+              {t("goBack")}
             </Button>
           </Stack>
         </Paper>

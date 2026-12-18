@@ -71,6 +71,7 @@ function NavigationDrawer(props: DrawerProps) {
             <List component="div" disablePadding>
               <ListItemButton
                 component={NextLink}
+                onClick={(e) => props.onClose?.(e, "backdropClick")}
                 href={`/${locale}/movies/top-rate`}
                 sx={{
                   paddingInlineStart: 4,
@@ -81,6 +82,7 @@ function NavigationDrawer(props: DrawerProps) {
 
               <ListItemButton
                 component={NextLink}
+                onClick={(e) => props.onClose?.(e, "backdropClick")}
                 href={`/${locale}/movies/popular`}
                 sx={{
                   paddingInlineStart: 4,
@@ -114,6 +116,7 @@ function NavigationDrawer(props: DrawerProps) {
             <List component="div" disablePadding>
               <ListItemButton
                 component={NextLink}
+                onClick={(e) => props.onClose?.(e, "backdropClick")}
                 href={`/${locale}/tv/top-rate`}
                 sx={{
                   paddingInlineStart: 4,
@@ -124,6 +127,7 @@ function NavigationDrawer(props: DrawerProps) {
 
               <ListItemButton
                 component={NextLink}
+                onClick={(e) => props.onClose?.(e, "backdropClick")}
                 href={`/${locale}/tv/popular`}
                 sx={{
                   paddingInlineStart: 4,

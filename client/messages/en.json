@@ -9,11 +9,14 @@
     "all": "All",
     "topRating": "Top Rating",
     "or": "OR",
-    "searchMovies": "Search movies"
+    "searchMovies": "Search movies",
+    "language": "Language",
+    "previous": "Previous",
+    "next": "Next"
   },
   "button": {
     "addToWatchList": "add WatchList",
-    "watchTrailer": "watch Trailer",
+    "watchTrailer": "Watch trailer",
     "seeMore": "See more",
     "more": "more",
     "rate": "Rate",
@@ -21,10 +24,10 @@
     "editeProfile": "Edit Profile",
     "edite": "Edit",
     "removeRate": "Remove Rate",
-    "watched": "Mark as watched",
-    "unWatched": "Watch",
+    "watched": "Watched",
+    "unWatched": "Mark as watched",
     "addToWatchlist": "Add to watch list",
-    "removeFromWatchList": "in watchlist",
+    "removeFromWatchList": "In your watchlist",
     "logout": "logout",
     "addFavorite": "Add favorite",
     "cancel": "Cancel",
@@ -37,7 +40,15 @@
     "watchlistDescription": "Movies and TV shows you want to watch.",
     "cropImage": "Crop Image",
     "uploadImage": "Upload Image",
-    "maxFileSize": "max file size is 2MB"
+    "maxFileSize": "Maximum file size is 2MB",
+    "username": "Username",
+    "bio": "Bio",
+    "profileUpdated": "Profile updated",
+    "avatarUpdated": "Profile photo updated",
+    "avatarType": "Use a PNG, JPEG or WebP image",
+    "yourProfile": "Your profile",
+    "yourRatings": "Your ratings",
+    "yourWatchlist": "Your watchlist"
   },
   "title": {
     "movie": "Movie",
@@ -62,14 +73,24 @@
     "directors": "Directors",
     "similarTitles": "More like this",
     "noRatingYet": "This title hasn't been rated yet.Share your rating and let the community know what you think.",
-    "noWatchListYet": "Your watchlist is empty. Start adding movies and TV shows to keep track of what you want to watch next."
+    "noWatchListYet": "Your watchlist is empty. Start adding movies and TV shows to keep track of what you want to watch next.",
+    "privateList": "This list is private.",
+    "rateThisTitle": "Rate this title",
+    "filmBy": "A film by {names}",
+    "noTrailer": "No trailer is available yet."
   },
   "interaction": {
     "rating": "Ratings",
     "watchList": "Watchlist",
     "watched": "Watched History",
     "reviews": "Reviews",
-    "more": "more"
+    "more": "more",
+    "failed": "That did not work. Please try again.",
+    "updated": "Watched history updated",
+    "ratingSaved": "Rating saved",
+    "ratingRemoved": "Rating removed",
+    "addedToWatchlist": "Added to your watchlist",
+    "removedFromWatchlist": "Removed from your watchlist"
   },
   "interest": {
     "genre": "Genre"
@@ -90,7 +111,9 @@
     "verificationCode": "Verification Code",
     "verificationSent": "We sent a 6-digit code to your email",
     "verifying": "Verifying...",
-    "verify": "Verify"
+    "verify": "Verify",
+    "showPassword": "Show password",
+    "digit": "Digit {n}"
   },
   "validation": {
     "emailRequired": "Email is required",
@@ -112,5 +135,21 @@
     "description": "Discover movies, TV shows, ratings, and trending titles. Explore detailed information, reviews, and personalized recommendations all in one place.",
     "ogTitle": "Movie Atlas | Explore Movies & TV Shows",
     "ogDescription": "Discover movies, TV shows, ratings, and trending titles in one place."
+  },
+  "search": {
+    "heading": "Search \"{q}\"",
+    "emptyTitle": "No results found",
+    "emptyBody": "We couldn’t find any movies or TV shows matching \"{q}\".",
+    "backHome": "Back home",
+    "popular": "Popular movies"
+  },
+  "errors": {
+    "notFoundTitle": "Page not found",
+    "notFoundBody": "The page you are looking for does not exist or has moved.",
+    "errorTitle": "Something went wrong",
+    "errorBody": "We could not load this page. Please try again.",
+    "tryAgain": "Try again",
+    "goHome": "Go home",
+    "goBack": "Go back"
   }
 }

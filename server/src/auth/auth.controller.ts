@@ -9,7 +9,7 @@ import { Public } from 'src/shared/decorators/publicRoute.decorator';
 import { User } from 'src/shared/decorators/user.decorator';
 import { AuthGuard } from '@nestjs/passport';
 import { RefreshRoute } from 'src/shared/decorators/RefreshRoute.decorator';
-import { Cookieoptions } from 'src/shared/constants/config/cookies';
+import { AccessCookieOptions, RefreshCookieOptions, ClearCookieOptions } from 'src/shared/constants/config/cookies';
 
 
 @Throttle({ default: { limit: 10, ttl: minutes(5) } })
@@ -19,8 +19,8 @@ export class AuthController {
   constructor(private readonly authService: AuthService) { }
 
   setTokens(refreshToken: string, accessToken: string, res: express.Response) {
-    res.cookie('refreshToken', refreshToken, Cookieoptions);
-    res.cookie('accessToken', accessToken, Cookieoptions);
+    res.cookie('refreshToken', refreshToken, RefreshCookieOptions);
+    res.cookie('accessToken', accessToken, AccessCookieOptions);
   }
 
 
@@ -84,7 +84,7 @@ export class AuthController {
     const { id, user_name, email } = user
     const { access } = await this.authService.generateRefreshAndAccessTokens({ id, user_name, email })
 
-    res.cookie('accessToken', access, Cookieoptions);
+    res.cookie('accessToken', access, AccessCookieOptions);
   }
 
   @SkipThrottle()
@@ -92,8 +92,8 @@ export class AuthController {
   async logout(
     @Res({ passthrough: true }) res: any,
   ) {
-    res.clearCookie('refreshToken');
-    res.clearCookie('accessToken');
+    res.clearCookie('refreshToken', ClearCookieOptions);
+    res.clearCookie('accessToken', ClearCookieOptions);
     return {
       message: 'Logged out',
     };

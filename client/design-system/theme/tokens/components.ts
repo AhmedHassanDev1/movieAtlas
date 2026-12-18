@@ -1,6 +1,13 @@
 import { Components } from '@mui/material/styles';
 
 export const components: Components = {
+  MuiButtonBase: {
+    styleOverrides: {
+      root: {
+        '&.Mui-focusVisible': { outline: '2px solid #fff', outlineOffset: 2 },
+      },
+    },
+  },
   MuiButton: {
     defaultProps: {
       variant: "contained",

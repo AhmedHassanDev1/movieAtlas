@@ -1,3 +1,4 @@
+import { getLocale } from 'next-intl/server'
 import { Box  } from "@mui/material"
 
 import { getDiscover } from "../api/discover"
@@ -12,12 +13,12 @@ import Link from "next/link"
 async function NowPlaySection() {
 
        const data = await getDiscover("now-playing", 15)
-    if (!data?.data) return
+    if (!data?.data?.length) return null
     const titles = data.data
 
     return (
         <Box component="section">
-            <Link href={"/en/"}>
+            <Link href={`/${await getLocale()}`}>
                 <Box sx={{
                     display: "flex",
                     gap: 1,

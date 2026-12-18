@@ -5,11 +5,15 @@ import { Box, Button, TextField } from "@mui/material"
 import { useMutation } from "@tanstack/react-query"
 import { UpdateProfileInfo } from "../api/client"
 import { useEffect } from "react"
-
-
+import { useTranslations } from "next-intl"
+import { errorMessage, successMessage } from "@/utils/message"
+import { queryClient } from "@/design-system/components/providers"
 
 
 function EditeProfileForm() {
+    const t = useTranslations("user")
+    const tValidation = useTranslations("validation")
+    const tButton = useTranslations("button")
     const { data, refetch } = useAuth()
     const { mutateAsync, isPending } = useMutation({
         mutationFn: UpdateProfileInfo,
@@ -26,45 +30,45 @@ function EditeProfileForm() {
         if (data) {
             reset({
                 user_name: data.user_name,
-                bio: data.bio ?? ""
+                bio: data.bio?.trim() ?? ""
             })
         }
     }, [data, reset])
 
-    const { isDirty, isSubmitted } = formState
+    const { isDirty, errors } = formState
     const saveChange = async (payload: updateUserType) => {
         try {
-            const body: updateUserType = {
-                user_name: payload.user_name || data?.user_name || " ",
-                bio: payload.bio || data?.bio || " "
-            }
-            await mutateAsync(body)
-            refetch()
-        } catch (error) {
-
+            await mutateAsync({ user_name: payload.user_name.trim(), bio: payload.bio.trim() })
+            await refetch()
+            queryClient.invalidateQueries({ queryKey: ["get profile info"] })
+            successMessage(t("profileUpdated"))
+        } catch {
+            errorMessage(tValidation("serverError"))
         }
     }
     return (
-        <form onSubmit={handleSubmit(saveChange)}>
+        <form noValidate onSubmit={handleSubmit(saveChange)}>
             <Box sx={{
                 display: 'flex',
                 flexDirection: "column",
                 gap: 2,
-                padding: 4
             }}>
                 <Controller
                     name="user_name"
                     control={control}
                     rules={{
-                        required: true
+                        validate: (value) => (value?.trim().length ?? 0) >= 3 || tValidation("usernameLength")
                     }}
                     render={({ field }) => {
                         return <TextField
                             {...field}
                             value={field.value ?? ""}
 
-                            label="user name"
+                            label={t("username")}
                             variant="outlined"
+                            error={!!errors.user_name}
+                            helperText={errors.user_name?.message}
+                            slotProps={{ htmlInput: { maxLength: 100 } }}
                             required />
                     }} />
 
@@ -75,17 +79,18 @@ function EditeProfileForm() {
                         return <TextField
                             {...field}
                             value={field.value ?? ""}
-                            label="bio"
+                            label={t("bio")}
                             variant="outlined"
                             multiline
                             rows={4}
+                            slotProps={{ htmlInput: { maxLength: 500 } }}
                         />
                     }} />
                 <Button
                     type="submit"
                     loading={isPending}
                     disabled={isPending || !isDirty}>
-                    Save Changes
+                    {tButton("save")}
                 </Button>
             </Box>
         </form>

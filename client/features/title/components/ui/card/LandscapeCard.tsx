@@ -37,14 +37,16 @@ export default async function LandscapeCard({ item:{rank,title} }: { item: { ran
                     transform: "scale(1.05)",
                 },
             }}>
-            <Link href={`/${local}/title/${title.id}`}>
+            <Link href={`/${local}/title/${title.id}`} aria-label={title.title || title.original_title} style={{ position: "absolute", inset: 0 }} />
                 <Grid
                     container
                     spacing={3}
                     sx={{
                         width: "100%",
                         height: "100%",
-                        p: 1
+                        p: 1,
+                        position: "relative",
+                        pointerEvents: "none",
                     }}>
                     <Grid
                         size={6}
@@ -90,10 +92,11 @@ export default async function LandscapeCard({ item:{rank,title} }: { item: { ran
                             maxLine={2}
                             text={title.tagline || title.overview}
                         />
-                        <ToggleWatchButton titleId={title.id} />
+                        <Box sx={{ pointerEvents: "auto" }}>
+                            <ToggleWatchButton titleId={title.id} />
+                        </Box>
                     </Grid>
                 </Grid>
-            </Link>
         </Paper>
     )
 }

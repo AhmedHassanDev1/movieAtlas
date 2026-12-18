@@ -25,11 +25,14 @@ export function getApiBaseUrl() {
 }
 
 export function getGoogleLoginUrl() {
-  if (shouldUseLocalApi()) {
-    return `${LOCAL_API_BASE_URL}/auth/google`;
-  }
+  // Same-origin so the session cookies set by the callback belong to the client's domain.
+  return `${BROWSER_API_BASE_URL}/auth/google`;
+}
 
-  return (
-    process.env.NEXT_PUBLIC_GOOGLE_CALLBACK ?? `${getApiBaseUrl()}/auth/google`
-  );
+
+/** Base URL for browser (client-side) API calls: same-origin proxy, see next.config.ts. */
+export const BROWSER_API_BASE_URL = "/api";
+
+export function getBrowserApiBaseUrl() {
+  return typeof window === "undefined" ? getApiBaseUrl() : BROWSER_API_BASE_URL;
 }

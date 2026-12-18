@@ -47,7 +47,8 @@ function Hero({ data }: { data: HeroProps[] | undefined }) {
         onSelect();
     }, [emblaApi]);
 
-    if (!titles) return;
+    // an empty list must not reserve a blank full-height block
+    if (!titles?.length) return null;
 
     return (
         <Stack>

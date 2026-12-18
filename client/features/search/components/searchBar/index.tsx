@@ -20,7 +20,8 @@ function SearchBar() {
     const t = useTranslations("global");
 
     const handleSearch = () => {
-        router.push(`/${locale}/search?q=${searchValue}`)
+        if (!searchValue.trim()) return
+        router.push(`/${locale}/search?q=${encodeURIComponent(searchValue.trim())}`)
 
     }
     const handleEnter = (e: KeyboardEvent<HTMLInputElement | HTMLTextAreaElement>) => {
@@ -51,6 +52,7 @@ function SearchBar() {
             >
                 <InputBase
                     placeholder={t("searchMovies")}
+                    inputProps={{ "aria-label": t("searchMovies") }}
                     onChange={(e) => setSearchValue(e.target.value)}
                     onKeyUp={handleEnter}
                     type="search"
@@ -63,6 +65,7 @@ function SearchBar() {
 
                 <IconButton
                     onClick={handleSearch}
+                    aria-label={t("searchMovies")}
                 >
                     <SearchOutlinedIcon sx={{ color: "primary.main" }} />
                 </IconButton>
@@ -71,9 +74,13 @@ function SearchBar() {
             {/* Small Screen Icon */}
             <IconButton
                 onClick={() => setOpen(true)}
+                aria-label={t("searchMovies")}
                 sx={{
                     justifySelf: "end",
-                    backgroundColor: "red",
+                    backgroundColor: "primary.main",
+                    "&:hover": { backgroundColor: "primary.dark" },
+                    width: 44,
+                    height: 44,
                     display: {
                         xs: "flex",
                         md: "none"
@@ -92,7 +99,7 @@ function SearchBar() {
                         left: 0,
                         right: 0,
                         height: 64,
-                        background: "background.paper",
+                        bgcolor: "background.paper",
                         display: "flex",
                         alignItems: "center",
 
@@ -109,6 +116,8 @@ function SearchBar() {
                       
                         autoFocus
                         placeholder={t("searchMovies")}
+                        inputProps={{ "aria-label": t("searchMovies") }}
+                        onKeyDown={(e) => { if (e.key === "Escape") setOpen(false) }}
                         sx={{
                             flex: 1,
                             background: "white",

@@ -6,6 +6,7 @@ import RefreshIcon from "@mui/icons-material/Refresh";
 import HomeIcon from "@mui/icons-material/Home";
 import WarningRoundedIcon from '@mui/icons-material/WarningRounded';
 import { useRouter } from "next/navigation";
+import { useLocale, useTranslations } from "next-intl";
 import Logo from "@/design-system/components/ui/Logo";
 import { motion } from "framer-motion";
 
@@ -17,6 +18,8 @@ export default function Error({
   reset: () => void;
 }) {
   const router = useRouter();
+  const locale = useLocale();
+  const t = useTranslations("errors");
 
   useEffect(() => {
     console.error("App Error:", error);
@@ -82,11 +85,11 @@ export default function Error({
           </Box>
 
           <Typography variant="h4" sx={{ fontWeight: 800, mb: 1, letterSpacing: '-0.02em' }}>
-            Oops! Something went wrong.
+            {t("errorTitle")}
           </Typography>
 
           <Typography variant="body1" sx={{ color: "text.secondary", mb: 4, lineHeight: 1.6 }}>
-            {error.message || "We've encountered an unexpected issue. Our team has been notified and is working on a fix."}
+            {t("errorBody")}
           </Typography>
 
           {error.digest && (
@@ -112,13 +115,13 @@ export default function Error({
                 '&:hover': { background: 'linear-gradient(to right, #2563eb, #1d4ed8)' }
               }}
             >
-              Try Again
+              {t("tryAgain")}
             </Button>
 
             <Button
               variant="outlined"
               startIcon={<HomeIcon />}
-              onClick={() => router.push("/")}
+              onClick={() => router.push(`/${locale}`)}
               fullWidth
               sx={{
                 borderRadius: 2,
@@ -131,7 +134,7 @@ export default function Error({
                 '&:hover': { borderColor: 'rgba(255,255,255,0.4)', background: 'rgba(255,255,255,0.05)' }
               }}
             >
-              Go Home
+              {t("goHome")}
             </Button>
           </Stack>
         </Paper>

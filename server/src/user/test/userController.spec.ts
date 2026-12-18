@@ -1,3 +1,4 @@
+import { OptionalAuthGuard } from 'src/shared/guard/OptionalAuth.guard';
 
 
 import { Test, TestingModule } from '@nestjs/testing';
@@ -42,7 +43,7 @@ describe('UserController', () => {
           useValue: mockWatchListService,
         },
       ],
-    }).compile();
+    }).overrideGuard(OptionalAuthGuard).useValue({ canActivate: () => true }).compile();
 
     controller = module.get<UserController>(UserController);
   });
@@ -61,7 +62,7 @@ describe('UserController', () => {
     expect(result).toEqual(user);
 
     expect(mockUserService.getUseById)
-      .toHaveBeenCalledWith('123');
+      .toHaveBeenCalledWith('123', true);
   });
 
 });

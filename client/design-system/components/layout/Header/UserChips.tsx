@@ -5,6 +5,7 @@ import {
     Avatar,
     Box,
     Button,
+    ButtonBase,
     Typography,
 } from "@mui/material";
 
@@ -13,9 +14,12 @@ import ArrowDropUpIcon from "@mui/icons-material/ArrowDropUp";
 import useAuth from "@/hooks/useAuth";
 import Loading from "../../ui/loading";
 import Link from "next/link";
+import { useLocale, useTranslations } from "next-intl";
 
 function UserChip() {
     const { data, isLoading, isError } = useAuth()
+    const locale = useLocale()
+    const t = useTranslations("auth")
 
     const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
 
@@ -40,28 +44,32 @@ function UserChip() {
         <Loading />
     </Box>
     if (!data || isError) {
-        return <Link href={"/en/login"}>
-            <Button
+        return <Button
+                component={Link}
+                href={`/${locale}/login`}
                 size="small"
                 variant="outlined"
+                color="inherit"
                 sx={{
                     height: "min-content",
                     padding: "none",
 
                 }}
             >
-                <Typography variant="subtitle1">
-                    Log in
+                <Typography variant="subtitle1" component="span">
+                    {t("login")}
                 </Typography>
             </Button>
-        </Link>
     }
     const { id, user_name, avatar } = data
 
     return (
         <Box sx={{ position: "relative" }}>
-            <Box
+            <ButtonBase
                 onClick={(e) => setAnchorEl(e.currentTarget)}
+                aria-label={user_name}
+                aria-haspopup="menu"
+                aria-expanded={isOpen}
                 sx={{
                     display: "flex",
                     alignItems: "center",
@@ -73,7 +81,7 @@ function UserChip() {
                     borderRadius: "999px",
                     cursor: "pointer",
 
-                    "&:hover": {
+                    "&:hover, &.Mui-focusVisible": {
                         bgcolor: "action.hover",
                     },
                 }}
@@ -94,6 +102,8 @@ function UserChip() {
                             width: 24,
                             height: 24,
                             fontSize: 12,
+                            bgcolor: "primary.dark",
+                            color: "#fff",
                         }} >
                         {user_name.charAt(0).toUpperCase()}
                     </Avatar>
@@ -111,7 +121,7 @@ function UserChip() {
                     </Typography>
                     {!isOpen ? <ArrowDropDownIcon fontSize="small" /> : <ArrowDropUpIcon fontSize="small" />}
                 </Box>
-            </Box>
+            </ButtonBase>
             <ProfileMenu isOpen={isOpen} anchorEl={anchorEl} setAnchorEl={setAnchorEl} />
 
         </Box >

@@ -1,3 +1,4 @@
+import { OptionalAuthGuard } from 'src/shared/guard/OptionalAuth.guard';
 import { Test, TestingModule } from '@nestjs/testing';
 import { InteractionController } from '../controller/interaction.controller';
 import { InteractionsService } from '../service/Interactions.service';
@@ -35,7 +36,7 @@ describe('InteractionController', () => {
 
         ]
 
-      }).compile();
+      }).overrideGuard(OptionalAuthGuard).useValue({ canActivate: () => true }).compile();
 
     controller = module.get(InteractionController);
 
@@ -103,7 +104,8 @@ it('should return user stat', async () => {
 
   expect(mockInteractionService.getUserStat)
     .toHaveBeenCalledWith(
-      'user-id'
+      'user-id',
+      undefined
     );
 
 });

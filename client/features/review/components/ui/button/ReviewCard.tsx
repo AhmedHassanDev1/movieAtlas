@@ -88,12 +88,12 @@ function ReviewCard({ review }: { review: ReviewType }) {
                         )}
                         <Typography sx={{ padding: 1 }} variant="h6">{review.name}</Typography>
                     </Box>
-                    {review.source == "LOCAL" ? (
+                    {review.source.toUpperCase() === "LOCAL" ? (
                         <Image
                             src="/app_Logo.svg"
                             width={40}
                             height={30}
-                            alt="imdb logo"
+                            alt="Movie Atlas"
                             style={{ objectFit: "cover" }} />
                     ) : (
                         <Image

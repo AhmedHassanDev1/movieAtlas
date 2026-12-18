@@ -28,6 +28,8 @@ import { PrismaExceptionFilter } from './shared/filterException/PrismaExceptionF
         CLIENT_URL: Joi.string().required(),
         CACHE_TTL: Joi.number().default(3600),
         CACHE_MAX_SIZE: Joi.number().default(1000),
+        TTL: Joi.number().default(1),
+        LIMIT: Joi.number().default(100),
       }),
     }),
     ScheduleModule.forRoot(),

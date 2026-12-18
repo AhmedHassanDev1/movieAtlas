@@ -1,12 +1,13 @@
 "use client"
 import SearchOffIcon from "@mui/icons-material/SearchOff";
 import { Button, Stack, Typography } from "@mui/material";
-import { useLocale } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 
 export default function SearchNotFound( ) {
     const locale=useLocale()
+    const t=useTranslations("search")
     const searchParams=useSearchParams()
     const q=searchParams.get("q")
     return (
@@ -16,7 +17,7 @@ export default function SearchNotFound( ) {
                 minHeight: "70vh",
                 textAlign: "center",
                 px: 2,
-                spacing: 3,
+                gap: 2,
                 alignItems: "center",
                 justifyContent: "center"
             }}
@@ -29,7 +30,7 @@ export default function SearchNotFound( ) {
             />
 
             <Typography variant="h3" sx={{ fontWeight: 700 }}>
-                No results found
+                {t("emptyTitle")}
             </Typography>
 
             <Typography
@@ -37,30 +38,26 @@ export default function SearchNotFound( ) {
                 color="text.secondary"
                 sx={{ maxWidth: 500 }}
             >
-                We couldn t find any movies or TV shows matching{" "}
-                <Typography
-                    component="span"
-                    sx={{ fontWeight: 700 }}
-                >
-                    &quot;{q}&quot;
-                </Typography>
+                {t("emptyBody", { q: q ?? "" })}
             </Typography>
 
-            <Stack direction="row" spacing={2}>
+            <Stack direction={{ xs: "column", sm: "row" }} spacing={2} sx={{ mt: 3 }}>
                 <Button
                     variant="contained"
+                    fullWidth={false}
                     component={Link}
                     href={`/${locale}/`}
                 >
-                    Back Home
+                    {t("backHome")}
                 </Button>
 
                 <Button
                     variant="outlined"
+                    fullWidth={false}
                     component={Link}
-                    href="/movies/trending"
+                    href={`/${locale}/movies/popular`}
                 >
-                    Trending Movies
+                    {t("popular")}
                 </Button>
             </Stack>
         </Stack>

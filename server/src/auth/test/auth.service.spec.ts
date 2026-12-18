@@ -174,4 +174,15 @@ describe('AuthService', () => {
 
     expect(result.id).toBe('1');
   });
+
+  it('generates 6-digit numeric verification codes using the full digit range', () => {
+    const service = Object.create(AuthService.prototype) as AuthService;
+    const seen = new Set<string>();
+    for (let i = 0; i < 2000; i++) {
+      const code = service.generateVerificationToken();
+      expect(code).toMatch(/^\d{6}$/);
+      code.split('').forEach((d) => seen.add(d));
+    }
+    expect(seen.has('9')).toBe(true);
+  });
 })

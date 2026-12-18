@@ -36,7 +36,6 @@
     "@nestjs/throttler": "^6.5.0",
     "@prisma/adapter-pg": "^7.8.0",
     "@prisma/client": "^7.8.0",
-    "@railway/cli": "^5.23.0",
     "axios": "^1.17.0",
     "bcrypt": "^6.0.0",
     "cache-manager": "^7.2.8",
@@ -49,7 +48,7 @@
     "helmet": "^8.2.0",
     "ioredis": "^5.11.1",
     "nestjs-joi": "^1.12.0",
-    "nodemailer": "^8.0.10",
+    "nodemailer": "^10.6.7",
     "passport": "^0.7.0",
     "passport-google-oauth20": "^2.0.0",
     "passport-local": "^1.0.0",
@@ -107,5 +106,8 @@
     },
     "testEnvironment": "node",
     "coverageDirectory": "./coverage"
+  },
+  "overrides": {
+    "effect": "^3.22.6"
   }
 }

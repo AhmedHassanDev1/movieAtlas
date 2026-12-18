@@ -25,6 +25,7 @@ function RateButton({
   titleName
 }: ToggleRateButtonProps) {
   const t = useTranslations("title")
+  const tButton = useTranslations("button")
   const locale = useLocale();
   const router = useRouter();
   const { data: user } = useAuth();
@@ -51,7 +52,8 @@ function RateButton({
       <Button
         size="small"
         variant="text"
-        sx={{ maxWidth: "fit-content" }}
+        sx={{ maxWidth: "fit-content", minWidth: 44 }}
+        aria-label={stat?.rating ? `${t("yourRate")} ${stat.rating}/10` : tButton("rate")}
         onClick={(e) => {
           e.preventDefault()
           e.stopPropagation()
@@ -78,10 +80,7 @@ function RateButton({
                 fontWeight: 700,
               }}
             >
-              {`${t("yourRate")} 
-              ${stat.rating && (
-                  stat.rating + "/10"
-                )}`}
+              {t("yourRate")} <bdi dir="ltr">{stat.rating}/10</bdi>
 
             </Typography>}
           </Box>
@@ -93,12 +92,12 @@ function RateButton({
           </Box>
         )}
       </Button>
-      <AddRatingDialog
+      {open && <AddRatingDialog
         isOpen={open}
         titleId={titleId}
         titleName={titleName}
         onClose={() => setOpen(false)}
-      />
+      />}
 
     </Box >
   )

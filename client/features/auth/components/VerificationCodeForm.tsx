@@ -8,6 +8,7 @@ import { Controller, useForm } from "react-hook-form";
 import { emailVerification } from "../api/AuthApi";
 import { AxiosError } from "axios";
 import { errorMessage } from "@/utils/message";
+import { queryClient } from "@/design-system/components/providers";
 import { useRouter } from "next/navigation";
 import SubmitButton from "./button/SubmitButton";
 import { useLocale, useTranslations } from "next-intl";
@@ -26,7 +27,9 @@ export default function VerificationCode() {
             const axiosError = error as AxiosError
             errorMessage(axiosError)
         },
-        onSuccess: () => {
+        async onSuccess() {
+            // without this the header keeps showing the signed-out state
+            await queryClient.invalidateQueries({ queryKey: ["me"] })
             router.replace(`/${locale}`)
         },
 
@@ -104,7 +107,7 @@ export default function VerificationCode() {
                 name="code"
                 control={control}
                 render={() => (
-                    <Stack direction="row" spacing={2} sx={{ maxWidth: 550 }}>
+                    <Stack direction="row" dir="ltr" spacing={{ xs: 0.75, sm: 2 }} sx={{ maxWidth: 550 }}>
                         {Array.from({ length: 6 }).map((_, index) => (
                             <TextField
                                 key={index}
@@ -113,7 +116,7 @@ export default function VerificationCode() {
                                 onChange={(e) => handleChange(e.target.value, index)}
                                 onKeyDown={(e) => handleKeyDown(e, index)}
                                 variant="outlined"
-                                inputMode="numeric"
+                                slotProps={{ htmlInput: { "aria-label": t("digit", { n: index + 1 }), inputMode: "numeric", maxLength: 1, autoComplete: index === 0 ? "one-time-code" : "off" } }}
                                 disabled={isPending}
                                 sx={{
                                     borderRadius: 1,

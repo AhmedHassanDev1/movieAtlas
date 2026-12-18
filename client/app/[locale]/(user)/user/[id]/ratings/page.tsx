@@ -7,6 +7,7 @@ import useUserStatistics from "@/features/user/hooks/useUserStatistics"
 import { useInfiniteScroll } from "@/hooks/useInfiniteScroll"
 import { Box, Grid, Stack, Typography } from "@mui/material"
 import { useInfiniteQuery } from "@tanstack/react-query"
+import { isAxiosError } from "axios"
 import { useTranslations } from "next-intl"
 import { useParams } from "next/navigation"
 import { ThreeDot } from "react-loading-indicators"
@@ -24,7 +25,9 @@ function Page() {
     hasNextPage,
     isFetchingNextPage,
     isLoading,
+    error,
   } = useInfiniteQuery({
+    retry: false,
     queryKey: ["rating", id],
     queryFn: ({ pageParam }) => getUserTitleInteraction({ userId: id, type: "rating", limit: 5, page: pageParam }),
     initialPageParam: 1,
@@ -45,6 +48,9 @@ function Page() {
     return <Box sx={{ marginX: "auto" }} >
       <ThreeDot variant="pulsate" color="#505050" size="medium" />
     </ Box>
+  }
+  if (isAxiosError(error) && error.response?.status === 403) {
+    return <Typography align="center" variant="h6" sx={{ p: 5 }} role="status">{t("title.privateList")}</Typography>
   }
   return (
     <Stack sx={{ width: "100%" }}>

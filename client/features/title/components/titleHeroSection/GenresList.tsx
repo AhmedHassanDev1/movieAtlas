@@ -9,7 +9,7 @@ import { useLocale } from 'next-intl'
 function GenresList({ genres }: { genres: GenreType[] }) {
   const locale = useLocale()
   return (
-    <Stack direction={"row"} sx={{ gap: 3 }} >
+    <Stack direction={"row"} useFlexGap sx={{ gap: 1.5, flexWrap: "wrap" }} >
       {genres.map(el => (
         <Link
           href={`/${locale}/interest/${el.id}`}
@@ -17,6 +17,8 @@ function GenresList({ genres }: { genres: GenreType[] }) {
 
         >
           <Chip
+            clickable
+            tabIndex={-1}
             variant='outlined'
             label={el.name}
           />

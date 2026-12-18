@@ -1,4 +1,4 @@
-import { Body, Controller, FileTypeValidator, Get, MaxFileSizeValidator, Param, ParseFilePipe, ParseIntPipe, ParseUUIDPipe, Patch, Put, Query, UploadedFile, UseInterceptors, } from '@nestjs/common';
+import { Body, Controller, FileTypeValidator, Get, MaxFileSizeValidator, Param, ParseFilePipe, ParseIntPipe, ParseUUIDPipe, Patch, Put, Query, UploadedFile, UseGuards, UseInterceptors, } from '@nestjs/common';
 import { FileInterceptor } from "@nestjs/platform-express"
 import { UserService } from './user.service';
 import { User } from 'src/shared/decorators/user.decorator';
@@ -8,6 +8,8 @@ import { RatingService } from 'src/interaction/service/rating.service';
 import { Public } from 'src/shared/decorators/publicRoute.decorator';
 import { WatchListService } from 'src/interaction/service/watchlist.service';
 import { SkipThrottle } from '@nestjs/throttler';
+import { OptionalAuthGuard } from 'src/shared/guard/OptionalAuth.guard';
+import { ViewerId } from 'src/shared/decorators/viewer.decorator';
 
 @SkipThrottle()
 @Controller('user')
@@ -25,7 +27,7 @@ export class UserController {
   async me(
     @User("id") userId: string,
   ) {
-    return await this.userService.getUseById(userId)
+    return await this.userService.getUseById(userId, true)
   }
 
   @Patch("/me")
@@ -76,6 +78,7 @@ export class UserController {
   }
 
   @Public()
+  @UseGuards(OptionalAuthGuard)
   @Get("/:id/rating")
   async getUserRating(
     @Param("id", new ParseUUIDPipe({ version: '4' })) userId: string,
@@ -85,7 +88,11 @@ export class UserController {
 
     @Query("limit", new ParseIntPipe({ optional: true }))
     limit = 20,
+
+    @ViewerId()
+    viewerId?: string,
   ) {
+    await this.userService.assertListVisible(userId, 'rating', viewerId)
     return this.ratingService.getUserRating(userId, page, limit)
   }
 
@@ -95,6 +102,7 @@ export class UserController {
   }
 
   @Public()
+  @UseGuards(OptionalAuthGuard)
   @Get("/:id/watchlist")
   async getUserWatchList(
     @Param("id", new ParseUUIDPipe({ version: '4' })) userId: string,
@@ -104,7 +112,11 @@ export class UserController {
 
     @Query("limit", new ParseIntPipe({ optional: true }))
     limit = 20,
+
+    @ViewerId()
+    viewerId?: string,
   ) {
+    await this.userService.assertListVisible(userId, 'watchlist', viewerId)
     return await this.watchListService.getUserWatchList(userId, page, limit)
   }
 

@@ -1,4 +1,5 @@
 import { protectedApi, publicApi } from "@/api"
+import { isAxiosError } from "axios"
 import { updateUserType, UserType } from "../types/user"
 
 
@@ -6,8 +7,8 @@ import { updateUserType, UserType } from "../types/user"
 export const GetMe = async () => {
     try {
         return (await protectedApi.get("/user/me")).data;
-    } catch (error: any) {
-        if (error.response?.status === 401) {
+    } catch (error) {
+        if (isAxiosError(error) && error.response?.status === 401) {
             return null;
         }
 
@@ -78,7 +79,7 @@ export const getUserTitleInteraction = async ({
     limit = 10,
     page = 1
 }: getUserTitleInteractionParametersType) => {
-    return (await publicApi.get(`${process.env.NEXT_PUBLIC_BASE_API}/user/${userId}/${type}`, {
+    return (await publicApi.get(`/user/${userId}/${type}`, {
         params: {
             limit,
             page

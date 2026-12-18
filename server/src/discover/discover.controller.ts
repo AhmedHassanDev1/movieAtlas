@@ -1,8 +1,9 @@
-import { BadRequestException, Controller, Get, Param, ParseFloatPipe, ParseIntPipe, Post, Query } from '@nestjs/common';
+import { BadRequestException, ForbiddenException, Headers, Controller, Get, Param, ParseFloatPipe, ParseIntPipe, Post, Query } from '@nestjs/common';
 import { DiscoverType } from '@prisma/client';
 import { Public } from 'src/shared/decorators/publicRoute.decorator';
 import { DiscoverService } from './services/discover.service';
 import { ACTIVE_MOVIE_DISCOVER_TYPES, DiscoverAsyncService } from './services/DiscoverSync.service';
+import { timingSafeEqual } from 'crypto';
 import { ApiOkResponse, ApiOperation, ApiQuery } from '@nestjs/swagger';
 
 type DiscoverListParam = "trending" | "popular" | "top-rated" | "now-playing" | "upcoming";
@@ -14,6 +15,17 @@ const DISCOVER_ROUTE_TYPES: Record<DiscoverListParam, DiscoverType> = {
   "now-playing": DiscoverType.NOW_PLAYING,
   "upcoming": DiscoverType.UPCOMING,
 };
+
+// Sync endpoints are maintenance operations (they spend TMDB quota and write many rows):
+// they require the ADMIN_API_KEY secret (x-admin-key header); disabled when it is not set.
+function assertAdminKey(provided?: string) {
+  const expected = process.env.ADMIN_API_KEY;
+  const a = Buffer.from(provided ?? '');
+  const b = Buffer.from(expected ?? '');
+  if (!expected || a.length !== b.length || !timingSafeEqual(a, b)) {
+    throw new ForbiddenException('Forbidden.');
+  }
+}
 
 @Controller('discover')
 export class DiscoverController {
@@ -143,12 +155,14 @@ export class DiscoverController {
   }
 
   @Post("/sync")
-  async syncMovieLists() {
+  async syncMovieLists(@Headers('x-admin-key') adminKey?: string) {
+    assertAdminKey(adminKey);
     return this.async.syncMovieDiscoverLists();
   }
 
   @Post("/sync/:list")
-  async syncMovieList(@Param("list") list: DiscoverListParam) {
+  async syncMovieList(@Param("list") list: DiscoverListParam, @Headers('x-admin-key') adminKey?: string) {
+    assertAdminKey(adminKey);
     const type = DISCOVER_ROUTE_TYPES[list];
     if (!type || !ACTIVE_MOVIE_DISCOVER_TYPES.includes(type)) {
       throw new BadRequestException("Unsupported discover list.");

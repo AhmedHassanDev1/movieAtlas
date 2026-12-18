@@ -19,56 +19,26 @@ export class SearchService {
         const pageValue = Number(page) || 1
         const offset = Number(pageValue - 1) * limitValue
 
-        const searchValue = q
-            .replace(/[^\w\s]/g, " ")
-            .trim()
-            .split(/\s+/)
-            .join(" | ")
+        const term = q.trim()
+
+        // Full-text search alone misses stop words ("the"), partial words and non-Latin
+        // titles, so it is combined with a case-insensitive title substring match.
+        const like = `%${term.replace(/[\\%_]/g, "\\$&")}%`
+        const document = Prisma.sql`to_tsvector('english', coalesce(title,'') || ' ' || coalesce(overview,''))`
+        const query = Prisma.sql`plainto_tsquery('english', ${term})`
+        const where = Prisma.sql`(${document} @@ ${query} OR title ILIKE ${like} OR original_title ILIKE ${like})`
+
         const [titles, count] = await Promise.all([
             this.Repo.$queryRaw<SearchResultResponeDTO[]>(
                 Prisma.sql`
-                          SELECT *,
-                        ts_rank(
-                            to_tsvector(
-                            'english',
-                            coalesce(title,'') || ' ' || coalesce(overview,'')
-                            ),
-                            plainto_tsquery(
-                            'english',
-                            ${searchValue}
-                            )
-                        ) as rank
-
+                    SELECT *, ts_rank(${document}, ${query}) as rank
                     FROM "Title"
-
-                    WHERE
-                    to_tsvector(
-                        'english',
-                        coalesce(title,'') || ' ' || coalesce(overview,'')
-                    )
-                    @@plainto_tsquery('english',  ${searchValue} )
-
-                    ORDER BY rank DESC
+                    WHERE ${where}
+                    ORDER BY (title ILIKE ${like}) DESC, rank DESC, popularity DESC, id
                     LIMIT ${limitValue}
                     OFFSET ${offset}`),
-
             this.Repo.$queryRaw<{ count: number }[]>(
-                Prisma.sql`
-                            SELECT COUNT(*) as count
-                            FROM "Title"
-                            WHERE
-
-                            to_tsvector(
-                            'english',
-                            coalesce(title,'') || ' ' || coalesce(overview,'')
-                            )
-                            @@
-                            plainto_tsquery(
-                            'english',
-                            ${searchValue}
-                            )
-                            
-                            `)
+                Prisma.sql`SELECT COUNT(*) as count FROM "Title" WHERE ${where}`)
         ])
 
         return {

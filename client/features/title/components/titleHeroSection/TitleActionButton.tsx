@@ -22,7 +22,7 @@ function TitleActionButton({titleId}:{titleId:string}) {
         md: "1fr"
       }
     }}>
-      <WatchTrailer />
+      <WatchTrailer titleId={titleId} />
       <AddToWatchListButton titleId={titleId}/>
       <ToggleWatchButton titleId={titleId} />
     </Box>

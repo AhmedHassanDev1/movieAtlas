@@ -7,7 +7,7 @@ import { Box, Typography } from "@mui/material";
 import { motion } from "framer-motion";
 import Image from "next/image";
 
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import OverviewContainer from "@/features/title/components/ui/OverviewContainer";
 import Link from "next/link";
 const MotionBox = motion(Box);
@@ -22,10 +22,11 @@ type SlideProps = {
 
 export default function Slide({ slideItem: { rank, title }, active }: SlideProps) {
     const t = useTranslations("button")
+    const locale = useLocale()
     const url = genImageUrl(title.backdrop_path, "backdrop")
 
     return (
-        <Link href={`en/title/${title.id}`}>
+        <Link href={`/${locale}/title/${title.id}`}>
             <Box
                 sx={{
                     display: "flex",
@@ -83,7 +84,7 @@ export default function Slide({ slideItem: { rank, title }, active }: SlideProps
 
                         }}
                     >
-                        <WatchTrailer />
+                        <WatchTrailer titleId={title.id} />
                     </Box>
                 </Box>
             </Box>

@@ -1,11 +1,11 @@
 "use client"
 import useAuth from "@/hooks/useAuth"
-import { Avatar, Box, Button, Stack, styled, Typography } from "@mui/material"
+import { Box, Button, Stack, Typography } from "@mui/material"
 import { useQuery } from "@tanstack/react-query"
 import { GetProfileInfo } from "../api/client"
 import { parseJoinDate } from "@/utils/time"
 import CalendarMonthIcon from '@mui/icons-material/CalendarMonth';
-import { blue, grey } from "@mui/material/colors"
+import EditIcon from '@mui/icons-material/Edit';
 import { useLocale, useTranslations } from "next-intl"
 import StatisticsContainer from "./StatisticsContainer"
 import ProfileInfoSkeleton from "./Skeleton/ProfileInfoSkeleton"
@@ -38,41 +38,42 @@ function ProfileContainer({ userId }: { userId: string }) {
         >
             <Box sx={{
                 display: "flex",
-                gap: 1,
+                flexDirection: { xs: "column", sm: "row" },
+                alignItems: { xs: "center", sm: "flex-start" },
+                textAlign: { xs: "center", sm: "start" },
+                gap: 3,
+                minWidth: 0,
             }}>
-                <Box>
-                    {avatar && (
-                        <UserAvatar avatar={avatar} user_name={user.user_name} />
+                <UserAvatar avatar={avatar} user_name={user?.user_name} />
+                <Stack spacing={1.5} direction={"column"} sx={{ alignItems: { xs: "center", sm: "flex-start" }, minWidth: 0 }}>
+                    <Typography variant="h4" component="h1" sx={{ overflowWrap: "anywhere" }}>{user?.user_name}</Typography>
+                    {user?.bio?.trim() && (
+                        <Typography color="text.secondary" sx={{ maxWidth: "60ch", overflowWrap: "anywhere" }}>{user.bio}</Typography>
                     )}
-                </Box>
-                <Stack spacing={2} direction={"column"}>
-                    <Typography variant="h4">{user?.user_name}</Typography>
                     {user?.created_at && (
-                        <Typography variant="h6"
+                        <Typography variant="body2"
                             sx={{
-                                color: "gray",
+                                color: "text.secondary",
                                 display: 'flex',
                                 gap: 1,
                                 alignItems: "center"
                             }}>
                             <CalendarMonthIcon />
-                            {parseJoinDate(new Date(user?.created_at))}
+                            {parseJoinDate(new Date(user?.created_at), locale)}
                         </Typography>
                     )}
                     {isSelf && (
-                        <Link href={`/${locale}/editeprofile`}>
-                            <Button
-                                variant="text"
-                                sx={{
-                                    width: "fit-content",
-                                    background: grey[800],
-                                    color: blue[600]
-                                }}>
-                                <Typography variant="h6">
-                                    {t("editeProfile")}
-                                </Typography>
-                            </Button>
-                        </Link>
+                        <Button
+                            component={Link}
+                            href={`/${locale}/editeprofile`}
+                            variant="outlined"
+                            color="inherit"
+                            fullWidth={false}
+                            startIcon={<EditIcon />}
+                            sx={{ px: 3 }}
+                        >
+                            {t("editeProfile")}
+                        </Button>
                     )}
                 </Stack>
             </Box>

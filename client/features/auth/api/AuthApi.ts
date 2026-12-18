@@ -38,6 +38,6 @@ export const emailVerification = async (data: { email: string, code: string }) =
 };
 
 
-export const logout=async()=>{
+export const logout = async () => {
   await AuthApi.delete("/logout")
-} 
+}

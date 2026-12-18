@@ -5,7 +5,9 @@ import { NextRequest, NextResponse } from "next/server";
 const intlMiddleware = createMiddleware(routing);
 
 export default function proxy(request: NextRequest) {
-  const accessToken = request.cookies.get("accessToken");
+  // The access cookie lives 15 minutes; the refresh cookie marks a live session
+  // (an expired access token is renewed transparently by the API client).
+  const hasSession = Boolean(request.cookies.get("refreshToken"));
 
   const pathname = request.nextUrl.pathname;
 
@@ -15,11 +17,11 @@ export default function proxy(request: NextRequest) {
 
   const isProtectedPage = pathname.includes("/editeprofile");
 
-  if (accessToken && isAuthPage) {
+  if (hasSession && isAuthPage) {
     return NextResponse.redirect(new URL("/", request.url));
   }
 
-  if (!accessToken && isProtectedPage) {
+  if (!hasSession && isProtectedPage) {
     return NextResponse.redirect(new URL("/login", request.url));
   }
 

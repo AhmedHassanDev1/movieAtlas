@@ -1,4 +1,5 @@
 "use client"
+import { useTranslations } from "next-intl"
 
 import { Box, Button, Stack, Typography } from '@mui/material'
 import { grey } from '@mui/material/colors'
@@ -10,6 +11,7 @@ import SearchResulteCard from './SearchResulteCard'
 import SearchNotFound from './NotFoundSearchResultes'
 import AllInclusiveIcon from '@mui/icons-material/AllInclusive';
 function SearchResulteContainer({ q }: { q: string }) {
+  const t = useTranslations("button")
 
   const {
     data,
@@ -66,8 +68,8 @@ function SearchResulteContainer({ q }: { q: string }) {
         loading={isFetchingNextPage}
         onClick={() => fetchNextPage()}
       >
-        <Typography variant='h6'>
-          More machers
+        <Typography variant='h6' component="span" sx={{ color: "#ff6b70" }}>
+          {t("seeMore")}
         <AllInclusiveIcon sx={{mx:1}}/>
         </Typography>
       </Button>

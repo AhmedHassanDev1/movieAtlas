@@ -2,9 +2,10 @@ import { menuProfileList } from "@/constants/lists/menu";
 import { logout } from "@/features/auth/api/AuthApi";
 import useAuth from "@/hooks/useAuth";
 import { Menu, MenuItem, MenuList } from "@mui/material";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
+import { toast } from "react-toastify";
 
 
 export type MenuPropsType = {
@@ -20,13 +21,18 @@ function ProfileMenu({ anchorEl, isOpen, setAnchorEl }: MenuPropsType) {
   
   
     const t=useTranslations()
+    const queryClient = useQueryClient()
     const { mutate } = useMutation({
         mutationFn: logout,
         mutationKey: ["logout"],
         onSuccess: () => {
-            if(window?.location){
-                window.location.href = "/"
-            }
+            queryClient.clear()
+            window.location.href = `/${locale}`
+        },
+        // Never pretend to be logged out when the cookies may still be set.
+        onError: () => {
+            setAnchorEl(null)
+            toast.error(t("validation.serverError"))
         }
     })
     if (!isSuccess) return null;
@@ -43,15 +49,14 @@ function ProfileMenu({ anchorEl, isOpen, setAnchorEl }: MenuPropsType) {
         >
             <MenuList sx={{ minWidth: "100%" }}>
                 {menuProfileList.map(el => (
-                    <Link href={`/${locale}/user/${data.id}/${el.href}`} key={el.title}>
-                        <MenuItem
-                            onClick={() => setAnchorEl(null)}
-                            sx={{
-                                //    maxWidth: '100%'
-                            }}>
-                            {el.title}
-                        </MenuItem>
-                    </Link>
+                    <MenuItem
+                        key={el.title}
+                        component={Link}
+                        href={`/${locale}/user/${data?.id}${el.href}`}
+                        onClick={() => setAnchorEl(null)}
+                    >
+                        {t(`user.${el.title}`)}
+                    </MenuItem>
                 ))}
                 <MenuItem onClick={() => mutate()}>
                 {t("button.logout")}

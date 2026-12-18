@@ -24,7 +24,7 @@ async function VideoSection({ titleId }: { titleId: string }) {
     if (videos.length === 0) return null;
 
     return (
-        <Stack spacing={3}>
+        <Stack spacing={3} id="videos" sx={{ scrollMarginTop: 80 }}>
             <SectionTitle title="title.videos" />
             <MainVideo video={selected} />
             <Grid

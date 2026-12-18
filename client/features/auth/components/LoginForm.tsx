@@ -67,7 +67,7 @@ function LoginForm() {
                 queryKey: ["me"],
             });
 
-            router.push("/en/");
+            router.push(`/${locale}`);
         },
 
         onError(error, variables) {
@@ -104,12 +104,12 @@ function LoginForm() {
         return <VerificationCodeForm />
     }
     return (
-        <form onSubmit={handleSubmit(submit)}>
+        <form noValidate onSubmit={handleSubmit(submit)}>
             <Stack
                 spacing={2}
                 direction={"column"}
                 sx={{ alignContent: "center", width: "100%" }} >
-                <Typography variant="h4">{t("login")}</Typography>
+                <Typography variant="h4" component="h1">{t("login")}</Typography>
 
                 <Controller
                     name="email"
@@ -119,6 +119,9 @@ function LoginForm() {
                             <TextField
                                 {...field}
                                 placeholder={t("email")}
+                                type="email"
+                                autoComplete="email"
+                                slotProps={{ htmlInput: { "aria-label": t("email") } }}
                                 error={!!errors.email}
 
                             />
@@ -137,12 +140,16 @@ function LoginForm() {
                                 {...field}
                                 placeholder={t("password")}
                                 type={showPassword ? "text" : "password"}
+                                autoComplete="current-password"
                                 error={!!errors.password}
                                 slotProps={{
+                                    htmlInput: { "aria-label": t("password") },
                                     input: {
                                         endAdornment: (
                                             <InputAdornment position={isArabic ? "start" : "end"}>
                                                 <IconButton
+                                                    aria-label={t("showPassword")}
+                                                    aria-pressed={showPassword}
                                                     onClick={() => setShowPassword((p) => !p)}
                                                 >
                                                     {showPassword ? (
@@ -168,7 +175,7 @@ function LoginForm() {
 
                 <Typography variant="h6">
                     {t("dontHaveAccount")}
-                    <Link href={`/${locale}/signup`} className="font-bold text-sm"> {t("signup")} </Link>
+                    <Link href={`/${locale}/signup`} className="font-bold text-sm" style={{ color: "#ff6b70", display: "inline-block", padding: "4px 0" }}> {t("signup")} </Link>
                 </Typography>
             </Stack>
         </form>

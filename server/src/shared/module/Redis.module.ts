@@ -1,4 +1,5 @@
 import { Global, Module } from '@nestjs/common';
+import IORedis from 'ioredis';
 import { CacheService } from '../services/cache.service';
 
 class RedisMock {
@@ -30,12 +31,27 @@ class RedisMock {
 
 const mockRedisInstance = new RedisMock();
 
+// Use the real Redis when CACHE_URL is set (required in production: verification
+// codes must survive restarts/redeploys); otherwise fall back to the in-memory mock.
+function createRedisClient() {
+  const url = process.env.CACHE_URL;
+  if (!url) {
+    if (process.env.NODE_ENV === 'production') {
+      console.warn('CACHE_URL is not set: using in-memory cache (verification codes are lost on restart).');
+    }
+    return mockRedisInstance;
+  }
+  const client = new IORedis(url, { maxRetriesPerRequest: 2, lazyConnect: false });
+  client.on('error', (err) => console.error('Redis error:', err.message));
+  return client;
+}
+
 @Global()
 @Module({
   providers: [
     {
       provide: 'REDIS_CLIENT',
-      useValue: mockRedisInstance,
+      useFactory: createRedisClient,
     },
     CacheService,
   ],

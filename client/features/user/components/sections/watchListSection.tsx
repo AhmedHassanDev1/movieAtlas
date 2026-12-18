@@ -15,7 +15,8 @@ async function WatchListSection({ userId }: { userId: string }) {
     const t = await getTranslations("title")
     const data = await getUserTitleInteraction(userId, "watchlist", 10)
 
-    const titles = data?.data
+    const isPrivate = data === "private"
+    const titles = isPrivate ? undefined : data?.data
     if (!titles || !titles.length) {
         return (
             <Box sx={{
@@ -34,7 +35,7 @@ async function WatchListSection({ userId }: { userId: string }) {
 
                     align='center'
                     variant="h5">
-                    {t("noWatchListYet")}
+                    {t(isPrivate ? "privateList" : "noWatchListYet")}
                 </Typography>
             </Box>
         )

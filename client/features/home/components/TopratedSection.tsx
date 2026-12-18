@@ -1,3 +1,4 @@
+import { getLocale } from 'next-intl/server'
 import SectionTitle from "@/design-system/components/ui/SectionTitle"
 import { Box, Grid, Typography } from "@mui/material"
 import Link from "next/link"
@@ -9,11 +10,11 @@ import LandscapeCard from "@/features/title/components/ui/card/LandscapeCard";
 async function TopratedSection() {
     const data = await getDiscover("popular", 3)
     const t = await getTranslations();
-    if (!data?.data) return
+    if (!data?.data?.length) return null
     const titles = data.data
     return (
         <Box component="section" >
-            <Link href={"/en/"}>
+            <Link href={`/${await getLocale()}`}>
 
                 <Box sx={{
                     display: "flex",

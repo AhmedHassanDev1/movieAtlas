@@ -20,8 +20,10 @@ function Header() {
                 {/* right section */}
                 <Grid
                     container
+                    wrap="nowrap"
                     sx={{
                         display: "flex",
+                        flexShrink: 0,
                         gap: 1,
                         alignItems: "center"
                     }} >
