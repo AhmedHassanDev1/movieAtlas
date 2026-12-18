@@ -1,6 +1,6 @@
 # Movie Atlas: local demo readiness (2026-12-18)
 
-**Verdict: GO for a local demo.** Production deployment is postponed; nothing has been pushed or deployed.
+**Verdict: GO for a local demo.** Production deployment is postponed; only the cleaned `main` has been pushed, and nothing is deployed.
 
 ## Start the demo
 
@@ -51,8 +51,8 @@ Catalogue on Neon: trending, popular, top rated (20 each), now playing (14). The
 
 ## Before any push or deployment
 
-The TMDB API key and read token were removed from the whole git history (2026-12-18). GitHub still shows the old
-history until `main` is force-pushed. The credentials are unchanged by choice, so copies taken earlier still work.
+The TMDB API key and read token were removed from the whole git history (2026-12-18). The cleaned `main` was force-pushed, but GitHub
+still serves old commits by ID until GitHub Support purges them. The credentials are unchanged by choice, so copies taken earlier still work.
 See [DEPLOYMENT.md](DEPLOYMENT.md).
 
 ## Known limitations

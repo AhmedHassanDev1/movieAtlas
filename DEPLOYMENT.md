@@ -15,7 +15,7 @@ first-party.
 ## Before anything is pushed
 
 Old commits of this public repository held the TMDB key and read token. The history was rewritten to remove them;
-that only takes effect on GitHub after `main` is force-pushed. The owner chose to keep the same credentials, so
+the cleaned `main` was force-pushed. GitHub may still serve old commits by ID until GitHub Support purges them. The owner chose to keep the same credentials, so
 treat them as exposed: anyone who copied them earlier can still use them.
 
 ## Steps (in order)
