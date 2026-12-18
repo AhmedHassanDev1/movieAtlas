@@ -164,9 +164,10 @@ A new database is empty: sign in, then `POST /api/discover/sync` with the header
 
 ## Demo video and presentation
 
-A 1080p product film and a recruiter-facing slide deck are built from the sources in
-[`portfolio/`](portfolio/README.md). The rendered files are kept out of the repository to keep it small, and the
-video is not published online yet.
+**[Watch the 80-second product film on Vimeo](https://vimeo.com/1256593236)**
+
+The film and a recruiter-facing slide deck are built from the sources in [`portfolio/`](portfolio/README.md). The
+rendered files are kept out of the repository to keep it small.
 
 ## Credits
 
