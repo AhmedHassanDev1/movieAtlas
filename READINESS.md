@@ -44,7 +44,7 @@ Catalogue on Neon: trending, popular, top rated (20 each), now playing (14). The
 
 ## Before the demo video
 
-- Confirm the verification email arrives in an inbox: nobody has checked this.
+- Verification email delivery is confirmed: the owner saw it arrive in the inbox.
 - Restarting the API signs you out (no Redis).
 - The first poster load is slow (full-size images from TMDB); browse the pages once before recording.
 - The demo account already has one rating, one watchlist entry, one review and a short bio.
