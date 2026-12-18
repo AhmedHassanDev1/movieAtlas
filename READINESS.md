@@ -17,6 +17,7 @@ Nothing was pushed or deployed, and `main` is untouched in all three repositorie
 | `npm audit --omit=dev` (server) | **0 vulnerabilities** (was 44 moderate) |
 | `npm audit` (server, with dev tools) | 19 moderate, all under `jest` and `@nestjs/cli` |
 | `npm audit` (client, all) | 0 vulnerabilities |
+| Server production Docker image, rebuilt after the upgrade | starts, serves data, `/swagger` answers 404 |
 | Server lockfile under npm 10 and 11 | `npm ci` accepted |
 | axe-core (WCAG 2 A/AA), 11 screens and dialogs, desktop and mobile | no A/AA violations |
 
