@@ -51,8 +51,9 @@ Catalogue on Neon: trending, popular, top rated (20 each), now playing (14). The
 
 ## Before any push or deployment
 
-The TMDB API key and read token in this **public** repository's history are still active, and `server/.env` still
-uses them. Regenerate them at <https://www.themoviedb.org/settings/api>. See [DEPLOYMENT.md](DEPLOYMENT.md).
+The TMDB API key and read token were removed from the whole git history (2026-12-18). GitHub still shows the old
+history until `main` is force-pushed. The credentials are unchanged by choice, so copies taken earlier still work.
+See [DEPLOYMENT.md](DEPLOYMENT.md).
 
 ## Known limitations
 

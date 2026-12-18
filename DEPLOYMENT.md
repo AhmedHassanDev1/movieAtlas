@@ -14,7 +14,9 @@ first-party.
 
 ## Before anything is pushed
 
-The TMDB key and read token in this public repository's history must be revoked first.
+Old commits of this public repository held the TMDB key and read token. The history was rewritten to remove them;
+that only takes effect on GitHub after `main` is force-pushed. The owner chose to keep the same credentials, so
+treat them as exposed: anyone who copied them earlier can still use them.
 
 ## Steps (in order)
 
